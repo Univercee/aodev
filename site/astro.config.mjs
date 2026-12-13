@@ -1,3 +1,4 @@
+import { copyFile } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
@@ -12,9 +13,17 @@ const demoPages = {
   },
 };
 
+/** Карту сайта часто ищут по адресу /sitemap.xml, а @astrojs/sitemap создаёт только sitemap-index.xml */
+const sitemapAlias = {
+  name: 'sitemap-alias',
+  hooks: {
+    'astro:build:done': ({ dir }) => copyFile(new URL('sitemap-index.xml', dir), new URL('sitemap.xml', dir)),
+  },
+};
+
 export default defineConfig({
   site: 'https://aodev.ru',
-  integrations: [sitemap()],
+  integrations: [sitemap(), sitemapAlias],
   build: { inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
   vite: { plugins: [demoPages] },
