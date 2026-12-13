@@ -70,7 +70,11 @@ jobs:
             ls -1d releases/*/ | sort | head -n -5 | xargs -r rm -rf
           "
 
+      # Обращается прямо к серверу, поэтому работает и до настройки DNS. После certbot проходит по переходу на HTTPS
       - name: Check the live site
+        env:
+          SERVER: ${{ secrets.SSH_HOST }}
         run: |
-          live="$(curl -fsS --retry 3 --retry-delay 2 "https://aodev.ru/version.txt?$GITHUB_RUN_ID")"
+          live="$(curl -fsSL --retry 3 --retry-delay 2 --resolve "aodev.ru:80:$SERVER" --resolve "aodev.ru:443:$SERVER" \
+            "http://aodev.ru/version.txt?$GITHUB_RUN_ID")"
           [ "$live" = "$GITHUB_SHA" ] || { echo "::error::aodev.ru отдаёт $live, ожидалось $GITHUB_SHA"; exit 1; }
