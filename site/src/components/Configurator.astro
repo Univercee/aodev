@@ -181,6 +181,8 @@ const fields = [
   @media (max-width: 23rem) {
     .result { grid-template-columns: minmax(0, 1fr) min-content; }
     .button { padding-inline: 0.8rem; white-space: normal; text-align: center; line-height: 1.25; }
+    /* Запас ширины: на Android и Linux текст чуть шире и сноска переносилась */
+    .demo .note { letter-spacing: -0.02em; }
   }
   /* Подписи сокращаются, чтобы параметры на телефоне шли в две колонки */
   @media (max-width: 34rem) {
