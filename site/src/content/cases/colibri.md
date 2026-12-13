@@ -8,7 +8,7 @@ summary: Керамогранит, мозаика и натуральный ка
 seoTitle: "Каталог плитки и камня на WordPress: кейс Colibritiles"
 seoDescription: "Кейс: каталог на 1000+ позиций керамогранита, мозаики и камня на WordPress. Поиск, фильтры по цвету, применению и размеру, запрос расчёта."
 role: Сайт, каталог, доработки после запуска
-term: Месяц на основу, затем доработки
+term: 1 месяц
 stack: WordPress, WooCommerce, PHP, Python
 url: https://colibritiles.ru/catalog/category-keramogranit/
 cover: ../../assets/shots/colibri-catalog-desktop.png

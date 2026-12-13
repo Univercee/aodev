@@ -21,7 +21,7 @@ ${cases.map(({ id, data: c }) => `- [${c.title}](${abs(`/cases/${id}/`)}): ${c.o
 
 ## Примеры сайтов с 3D
 
-${demos.map((d) => `- [${d.title}](${abs(d.href)}): ${d.kind}. ${d.text}`).join('\n')}
+${demos.map((d) => `- [${d.title}](${abs(d.href)}): ${d.text}`).join('\n')}
 
 ## Как идёт работа
 

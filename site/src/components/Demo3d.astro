@@ -24,7 +24,6 @@ const [poster, video] = media[demo.id];
     </button>
   </div>
   <h3>{demo.title}</h3>
-  <p class="kind">{demo.kind}</p>
   <p class="text">{demo.text}</p>
   <a class="open" href={demo.href} target="_blank">Открыть страницу<span class="sr">: {demo.title}, в новой вкладке</span></a>
 </article>
@@ -72,7 +71,6 @@ const [poster, video] = media[demo.id];
   button[hidden], .play, .stopped .pause { display: none; }
   .stopped .play { display: block; }
   h3 { margin-top: 1.25rem; }
-  .kind { color: #c9d3f4; }
-  .text { margin: 0.9rem 0 0.8rem; max-width: 36rem; }
+  .text { margin: 0.6rem 0 0.8rem; max-width: 36rem; }
   .open { font-weight: 550; color: #fff; }
 </style>

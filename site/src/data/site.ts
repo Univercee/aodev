@@ -91,7 +91,7 @@ export const services: Service[] = [
     includes: ['всё из «Сайта под ключ»', 'одна 3D-сцена на главной', 'облегчённая версия для телефона'],
     extra: ['сложные модели', 'несколько сцен', '3D-конфигуратор товара'],
     priceFrom: 90_000,
-    term: '6 недель',
+    term: '4 недели',
     ask: 'сайт с 3D',
     page: '/services/3d/',
     home: true,
@@ -196,7 +196,6 @@ export const telegramHref = (ask?: string) =>
 export interface Demo {
   id: 'invest' | 'easymusic';
   title: string;
-  kind: string;
   text: string;
   href: string;
   /** Описание обложки */
@@ -208,7 +207,6 @@ export const demos: Demo[] = [
   {
     id: 'invest',
     title: 'Инвестиционная компания',
-    kind: 'Работа для заказчика, название и логотип убраны',
     text: 'Камера пролетает через стеклянный портал в пустыне, дальше каждой услуге отведена своя модель.',
     alt: 'Главная страница инвестиционной компании: светящийся стеклянный портал в пустыне',
     href: '/demo/invest/',
@@ -216,7 +214,6 @@ export const demos: Demo[] = [
   {
     id: 'easymusic',
     title: 'EasyMusic',
-    kind: 'Собственный проект, обучение сольфеджио',
     text: 'Светящийся нотный стан проходит через всю страницу и отзывается на игру на клавишах.',
     alt: 'Главная страница EasyMusic: светящийся нотный стан и объёмные ноты',
     href: '/demo/easymusic/',
