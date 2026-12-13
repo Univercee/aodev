@@ -1,0 +1,19 @@
+---
+/** The demo's neutral mark: square frames, each turned a little further, like the portal of the 3D scene. */
+interface Props {
+  animate?: boolean;
+  class?: string;
+}
+const { animate = true, class: className } = Astro.props;
+const frames = [0, 1, 2, 3, 4].map((i) => ({ size: 60 - i * 10.5, turn: i * 11 }));
+---
+
+<svg class:list={['mark', animate && 'mark--animate', className]} viewBox="-32 -32 64 64" aria-hidden="true" focusable="false">
+  {
+    frames.map((f, i) => (
+      <g class="mark__panel" style={`--i: ${i}`}>
+        <rect class="mark__body" x={-f.size / 2} y={-f.size / 2} width={f.size} height={f.size} transform={`rotate(${f.turn})`} />
+      </g>
+    ))
+  }
+</svg>

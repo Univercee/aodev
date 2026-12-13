@@ -18,7 +18,8 @@ test('все внутренние ссылки открываются, стра�
       await expect(page.locator('h1'), path).toHaveCount(1);
     }
     for (const href of await page.locator('a[href^="/"]').evaluateAll((a) => a.map((x) => x.getAttribute('href')!))) {
-      queue.push(href.split('#')[0] || '/');
+      // Демо с 3D проверяет demo.spec.ts
+      if (!href.startsWith('/demo/')) queue.push(href.split('#')[0] || '/');
     }
   }
   expect([...seen].filter((p) => p.startsWith('/cases/'))).toHaveLength(5);

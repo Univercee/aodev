@@ -22,7 +22,7 @@ const {
   description,
   type = 'website',
   image = '/og.png',
-  imageAlt = 'Чертёж стеллажа с размерами и надпись: «Клиент сам считает заказ и присылает заявку»',
+  imageAlt = 'Чертёж стеллажа с размерами и надпись: «Калькулятор для вашего сайта»',
   index = true,
   jsonLd = [],
 } = Astro.props;
@@ -50,7 +50,7 @@ const graph = {
       image: abs(portrait.src),
       email: person.email,
       sameAs: [`https://t.me/${person.telegram}`],
-      knowsAbout: ['Калькуляторы для сайтов', 'Конфигураторы товаров', 'Каталоги на WordPress', 'Telegram-боты'],
+      knowsAbout: ['Калькуляторы для сайтов', 'Конфигураторы товаров', 'Разработка сайтов', 'Сайты с 3D', 'SEO', 'Telegram-боты'],
     },
     ...jsonLd,
   ],

@@ -51,7 +51,6 @@ export function requestText(r: Rack): string {
     `Стеллаж, ${r.sections} ${plural(r.sections, 'секция', 'секции', 'секций')}`,
     `Секция: ${num(r.width)} × ${num(r.depth)} × ${num(r.height)} мм`,
     `Полок: ${r.shelves}, до ${r.load} кг на каждую`,
-    `Расчёт на сайте: ${rub(price(r))}`,
   ].join('\n');
 }
 

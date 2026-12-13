@@ -1,0 +1,41 @@
+---
+/**
+ * The contact screen: a spotlight that follows the pointer and a cloud of gold points that takes the
+ * shape of the link under the pointer (src/scripts/journey/footer-particles.ts).
+ */
+import { INNER } from '../lib/base';
+import Icon from './Icon.astro';
+
+const shapes = [
+  { shape: 'bars', label: 'Сервис 1' },
+  { shape: 'lattice', label: 'Сервис 2' },
+  { shape: 'plant', label: 'Сервис 3' },
+  { shape: 'globe', label: 'Регионы' },
+];
+---
+
+<section id="contact" class="contact contact--particles" data-glow>
+  <div class="contact__in">
+    <p class="eyebrow" data-reveal>Контакты</p>
+    <h2 class="contact__title" data-split>Обсудим ваш проект?</h2>
+    <div class="contact__actions">
+      <a class="btn" href={INNER} data-magnetic>Написать нам <Icon name="arrow-right" /></a>
+    </div>
+  </div>
+  <div class="contact__viz">
+    <div class="contact__cloud" data-particles><canvas aria-hidden="true"></canvas></div>
+    <ul class="contact__shapes">
+      {
+        shapes.map((s, i) => (
+          <li>
+            <a href={s.shape === 'globe' ? '#where' : INNER} data-shape={s.shape}>
+              <span class="hud-label">{String(i + 1).padStart(2, '0')}</span>
+              <span data-scramble>{s.label}</span>
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

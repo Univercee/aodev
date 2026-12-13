@@ -9,6 +9,8 @@ async function watch(page: Page) {
   });
   return calls;
 }
+/** На главной плашка ждёт первой прокрутки */
+const scroll = (page: Page) => page.evaluate(() => scrollTo({ top: 60, behavior: 'instant' }));
 const queue = (page: Page) =>
   page.evaluate(() => ((window as unknown as { ym?: { a: unknown[][] } }).ym?.a ?? []).map((c) => c.slice(1, 3)));
 const box = (page: Page) => page.getByRole('region', { name: 'Согласие на аналитику' });
@@ -16,8 +18,10 @@ const box = (page: Page) => page.getByRole('region', { name: 'Согласие �
 test('до выбора и после отказа запросов к Яндексу нет', async ({ page }) => {
   const calls = await watch(page);
   await page.goto('/');
+  await expect(box(page)).toBeHidden();
+  await scroll(page);
   await expect(box(page)).toBeVisible();
-  await page.getByRole('slider', { name: 'Секций в ряду' }).press('ArrowRight');
+  await page.getByRole('slider', { name: /^Секций/ }).press('ArrowRight');
   await page.getByRole('button', { name: 'Отказаться' }).click();
   await expect(box(page)).toBeHidden();
   await page.goto('/cases/faers/');
@@ -28,11 +32,12 @@ test('до выбора и после отказа запросов к Янде�
 test('после согласия счётчик загружается и получает цели, отзыв его выключает', async ({ page }) => {
   const calls = await watch(page);
   await page.goto('/');
+  await scroll(page);
   await page.getByRole('button', { name: 'Разрешить' }).click();
   await expect.poll(() => calls.length).toBe(1);
   expect(calls[0]).toBe('https://mc.yandex.ru/metrika/tag.js');
 
-  await page.getByRole('slider', { name: 'Секций в ряду' }).press('ArrowRight');
+  await page.getByRole('slider', { name: /^Секций/ }).press('ArrowRight');
   await page.evaluate(() => {
     document.addEventListener('click', (e) => e.preventDefault(), true);
     document.querySelector<HTMLElement>('a[href^="https://t.me/"]')!.click();
@@ -62,7 +67,7 @@ test('после согласия счётчик загружается и по�
 for (const width of [320, 1440]) {
   test(`плашка помещается и не закрывает заголовок на ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
-    for (const path of ['/', '/cookies/', '/privacy/']) {
+    for (const path of ['/cases/faers/', '/cookies/', '/privacy/']) {
       await page.goto(path);
       const b = (await box(page).boundingBox())!;
       expect(b.x).toBeGreaterThanOrEqual(0);

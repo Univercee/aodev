@@ -1,0 +1,26 @@
+---
+/** Two tilted rows of words that run in opposite directions, faster while the page scrolls. */
+const rows = [
+  ['Сервис 1', 'Сервис 2', 'Сервис 3', 'От плана до запуска'],
+  ['Регион 1', 'Регион 2', 'Регион 3', 'Регион 4'],
+];
+---
+
+<div class="marquee" aria-hidden="true">
+  {
+    rows.map((words, i) => (
+      <div class:list={['marquee__row', i % 2 && 'marquee__row--outline']}>
+        <div class="marquee__inner">
+          {[0, 1].map(() =>
+            [...words, ...words].map((w) => (
+              <span class="marquee__item">
+                {w}
+                <i class="marquee__mark" />
+              </span>
+            )),
+          )}
+        </div>
+      </div>
+    ))
+  }
+</div>

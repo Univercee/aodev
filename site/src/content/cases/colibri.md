@@ -13,7 +13,7 @@ stack: WordPress, WooCommerce, PHP, Python
 url: https://colibritiles.ru/catalog/category-keramogranit/
 cover: ../../assets/shots/colibri-catalog-desktop.png
 coverAlt: "Каталог Colibritiles: фильтры слева, карточки керамогранита справа"
-service: catalog
+service: site
 ---
 
 ## Задача
@@ -28,7 +28,7 @@ service: catalog
 
 **Заявки вместо корзины.** В каталоге можно запросить расчёт или консультацию, скачать каталог и презентацию.
 
-![Главная страница Colibritiles](../../assets/shots/colibri-home-desktop.png)
+![Главная страница Colibritiles](../../assets/shots/colibri-home-desktop.png "Главная страница Colibritiles")
 
 **Страницы для поиска.** У каждого сочетания «раздел и фильтр» свой адрес, например «бежевый керамогранит». В карте сайта больше 600 таких страниц и разделов.
 

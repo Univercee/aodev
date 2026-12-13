@@ -1,0 +1,58 @@
+---
+import '../styles/tokens.css';
+import '../styles/site.css';
+import '../../../demo-note.css';
+import note from '../../../demo-note.html?raw';
+import sprite from '../assets/icons.svg?raw';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Loader from '../components/Loader.astro';
+import { asset } from '../lib/base';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="aodev" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://aodev.ru/demo/invest/" />
+    <meta property="og:image" content="https://aodev.ru/og-invest.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Стеклянный портал в пустыне и заголовок «От плана до запуска»" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#262626" />
+    <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <div class="sprite" aria-hidden="true" set:html={sprite} />
+    <Loader />
+    <div class="progress" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <div class="cursor-ring" aria-hidden="true"></div>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <Fragment set:html={note} />
+    <script>
+      import '../scripts/app';
+      import '../../../demo-note';
+    </script>
+  </body>
+</html>

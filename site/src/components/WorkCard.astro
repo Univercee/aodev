@@ -5,22 +5,24 @@ import BotChat from './BotChat.astro';
 
 interface Props {
   entry: CollectionEntry<'cases'>;
-  lead?: boolean;
+  /** Карточка на всю ширину: картинка слева, текст справа */
+  row?: boolean;
 }
-const { entry, lead = false } = Astro.props;
+const { entry, row = false } = Astro.props;
 const c = entry.data;
 const href = `/cases/${entry.id}/`;
 ---
 
-<article class:list={['work', { lead }]}>
+<article class:list={['work', { row }]}>
   <a class:list={['cover', { chat: !c.cover }]} href={href} tabindex="-1" aria-hidden="true">
     {
       c.cover ? (
         <Image
           src={c.cover}
-          alt=""
+          alt={c.coverAlt ?? c.title}
+          title={`${c.title}. ${c.kind}`}
           widths={[480, 800, 1200, 1800]}
-          sizes={lead ? '(min-width: 62rem) 60vw, 100vw' : '(min-width: 48rem) 45vw, 100vw'}
+          sizes={row ? '(min-width: 62rem) 50vw, 100vw' : '(min-width: 48rem) 45vw, 100vw'}
         />
       ) : (
         <BotChat />
@@ -49,15 +51,15 @@ const href = `/cases/${entry.id}/`;
   .facts { margin: 0.8rem 0; font-size: 0.925rem; color: var(--muted); }
   .more { font-weight: 550; color: var(--blue); }
 
-  .lead {
+  .row {
     grid-column: 1 / -1;
-    display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: end;
+    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center;
     gap: clamp(1.5rem, 4vw, 4rem);
   }
-  .lead .about { padding: 0; }
-  .lead h3 { font-size: 2rem; }
+  .row .about { padding: 0; }
+  .row h3 { font-size: 2rem; }
   @media (max-width: 62rem) {
-    .lead { display: block; }
-    .lead .about { padding-top: 1.25rem; }
+    .row { display: block; }
+    .row .about { padding-top: 1.25rem; }
   }
 </style>

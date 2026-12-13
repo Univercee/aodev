@@ -1,0 +1,119 @@
+---
+/**
+ * The home page's 3D journey, after igloo.inc: a tall section whose sticky stage holds the WebGL
+ * canvas (src/scripts/journey), the texts of each scene and a HUD — scene tabs, the place and its
+ * coordinates, a ruler of the progress, a hint. Every text is in the page, for search engines and
+ * screen readers; without WebGL the texts stay over the mark in outline.
+ */
+import { INNER } from '../lib/base';
+import { LENGTH } from '../scripts/journey/timeline';
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+
+const manifesto = 'План становится делом, когда сходятся три вещи: верный расчёт, нужные люди и капитал.';
+
+/** The three glass blocks, in the order of the scene (scene.ts, MODEL_IN_SLOT). Services are placeholders. */
+const line = 'Здесь коротко о том, что клиент получает от этого сервиса.';
+const blocks = [1, 2, 3].map((n) => ({
+  name: `Сервис ${n}`,
+  line,
+  facts: [
+    { title: 'Преимущество 1', text: 'Что входит в работу и какой будет результат.' },
+    { title: 'Преимущество 2', text: 'Чем это полезно клиенту.' },
+  ],
+}));
+const tabs = [
+  { id: 'land', label: 'Обзор' },
+  { id: 'manifesto', label: 'О нас' },
+  { id: 'companies', label: 'Сервисы' },
+];
+---
+
+<section class="journey" style={`--journey-length: ${LENGTH}`} data-journey data-scene="land" aria-label="Инвестиционная группа: от плана до запуска">
+  <div class="journey__stage">
+    <div class="journey__fallback" aria-hidden="true"><Mark /></div>
+    <canvas class="journey__gl" aria-hidden="true"></canvas>
+    <div class="journey__shade" aria-hidden="true"></div>
+
+    <div class="jx jx--land" data-scene="land">
+      <p class="hud-label" data-intro>[ Инвестиционная группа ]</p>
+      <h1 class="jx__title" data-intro-title>От плана до запуска.</h1>
+      <p class="jx__lead" data-intro>
+        Помогаем проектам на каждом этапе: расчёт, партнёры, финансирование и стройка.
+      </p>
+      <div class="hero__actions" data-intro>
+        <a class="btn" href="#path" data-magnetic>Как мы работаем <Icon name="arrow-right" /></a>
+        <a class="btn btn--ghost" href="#where" data-magnetic>Регионы</a>
+      </div>
+    </div>
+
+    <div class="jx jx--glass" data-scene="glass" aria-hidden="true">
+      <p class="hud-label">[ С кем работаем ]</p>
+      <p class="jx__caption" data-scramble-on>Для компаний, фондов и государства.</p>
+      <p class="jx__lead">Новое производство, выход на рынок или общественный проект, который нужно подготовить к финансированию.</p>
+    </div>
+
+    <div class="jx jx--manifesto" data-scene="manifesto" aria-hidden="true">
+      <p class="hud-label">[ О нас ]</p>
+      <p class="jx__manifesto" data-manifesto>{manifesto}</p>
+      <ol class="jx__services">
+        {
+          blocks.map((s, i) => (
+            <li>
+              <a href={INNER}>
+                <span class="hud-label">{String(i + 1).padStart(2, '0')}</span>
+                <span class="jx__service">{s.name}</span>
+                <span class="jx__service-line">Короткое описание сервиса</span>
+                <Icon name="arrow-up-right" class="jx__service-icon" />
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    {
+      blocks.map((c, i) => (
+        <div class="jx jx--company" data-scene={`company-${i}`} aria-hidden="true">
+          <p class="hud-label">
+            [ {String(i + 1).padStart(2, '0')} / {String(blocks.length).padStart(2, '0')} ]
+          </p>
+          <h2 class="jx__name" data-scramble-on>
+            {c.name}
+          </h2>
+          <p class="jx__lead">{c.line}</p>
+          <ul class="jx__facts">
+            {c.facts.slice(0, 2).map((f) => (
+              <li>
+                <strong>{f.title}</strong>
+                <span>{f.text}</span>
+              </li>
+            ))}
+          </ul>
+          <a class="jx__open" href={INNER}>
+            Подробнее <Icon name="arrow-right" />
+          </a>
+        </div>
+      ))
+    }
+
+    <nav class="hud hud--tabs" aria-label="Сцены">
+      {
+        tabs.map((t, i) => (
+          <button type="button" data-jump={t.id} aria-current={i === 0 ? 'step' : 'false'}>
+            <span>{String(i + 1).padStart(2, '0')}</span> {t.label}
+          </button>
+        ))
+      }
+    </nav>
+    <p class="hud hud--place" aria-hidden="true">
+      <span class="hud-label" data-hud-place>Локация 1</span>
+      <span class="hud--coords" data-hud-coords>00.0000° N  00.0000° E</span>
+    </p>
+    <div class="hud hud--ruler" aria-hidden="true">
+      <b data-hud-pct>000</b>
+      <span class="hud--ticks">{Array.from({ length: 48 }, (_, i) => <i class:list={[i % 6 === 0 && 'is-major']} />)}</span>
+    </div>
+    <p class="hud hud--hint" aria-hidden="true"><span></span> <em data-hud-hint>Листайте</em></p>
+  </div>
+</section>

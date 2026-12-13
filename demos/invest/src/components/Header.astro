@@ -1,0 +1,71 @@
+---
+/** The menu: Services and Regions open a panel; on narrow screens a full-screen menu. */
+import { INNER } from '../lib/base';
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+
+const services = [1, 2, 3].map((n) => ({ name: `Сервис ${n}`, line: 'Короткое описание сервиса' }));
+const regions = [1, 2, 3, 4].map((n) => ({ name: `Регион ${n}`, line: 'Описание региона' }));
+const items = [
+  { name: 'Сервисы', panel: services },
+  { name: 'Проекты' },
+  { name: 'Регионы', panel: regions },
+  { name: 'О группе' },
+];
+---
+
+<header class="nav" data-menu>
+  <a class="skip" href="#main">К содержанию</a>
+  <a class="nav__logo" href="#main" aria-label="Инвестиционная группа, в начало"><Mark animate={false} /><span>Инвестиционная<br />группа</span></a>
+  <nav class="nav__links" aria-label="Главное меню">
+    <ul class="nav__group">
+      {
+        items.map((item) => (
+          <li class:list={['nav__item', item.panel && 'has-panel']} data-panel-item={item.panel ? '' : undefined}>
+            <a href={INNER}>{item.name}</a>
+            {item.panel && (
+              <>
+                <button class="nav__more" type="button" aria-expanded="false" aria-label={`${item.name}: открыть`}>
+                  <Icon name="chevron-down" />
+                </button>
+                <div class="nav__panel">
+                  <p class="nav__panel-title">{item.name}</p>
+                  <ul>
+                    {item.panel.map((p, i) => (
+                      <li>
+                        <a href={INNER}>
+                          <span class="nav__panel-num">{String(i + 1).padStart(2, '0')}</span>
+                          <span class="nav__panel-name">{p.name}</span>
+                          <span class="nav__panel-line">{p.line}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <a class="nav__cta" href="#contact" data-magnetic>Контакты</a>
+  <button class="nav__burger" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu" aria-label="Открыть меню">
+    <span></span><span></span>
+  </button>
+  <div class="menu" id="menu">
+    <div class="menu__cols">
+      <div>
+        <p class="menu__label">Сервисы</p>
+        <ul>{services.map((s) => <li><a class="menu__link menu__link--big" href={INNER}>{s.name}</a></li>)}</ul>
+      </div>
+      <div>
+        <p class="menu__label">Группа</p>
+        <ul>
+          {['Проекты', 'Регионы', 'О группе'].map((name) => <li><a class="menu__link" href={INNER}>{name}</a></li>)}
+          <li><a class="menu__link" href="#contact">Контакты</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>

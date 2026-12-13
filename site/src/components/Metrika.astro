@@ -97,8 +97,13 @@ import { metrikaId } from '../data/site';
   });
 
   const choice = saved();
-  if (choice === null) box.hidden = false;
-  else if (choice) start();
+  if (choice === null) {
+    // На главной первый экран занят калькулятором: спрашиваем, когда посетитель начал листать
+    const show = () => (box.hidden = false);
+    if (!document.querySelector('.demo') || scrollY > 0) show();
+    else addEventListener('scroll', show, { once: true, passive: true });
+  }
+  if (choice) start();
 </script>
 
 <style>

@@ -1,16 +1,16 @@
-// Картинки для ссылок в мессенджерах: npm run build && npm run preview -- --port 4322, затем node scripts/og.mjs
+// Картинки для ссылок в мессенджерах: npm run build && node scripts/serve.mjs dist 4322, затем node scripts/og.mjs
 import { chromium } from '@playwright/test';
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.goto(process.argv[2] ?? 'http://localhost:4322/');
 await page.addStyleTag({
-  content: `.consent, .draft, header, .controls, .result, .intro p { display: none !important }
+  content: `.consent, .draft, header, .controls, .result, .offer { display: none !important }
     .hero { height: 630px } .wrap { padding-inline: 64px !important }
     .stage { height: 630px; padding: 48px 64px !important; align-items: center;
       grid-template: 'intro rack' 1fr / 1fr 1.15fr !important }
-    h1 { font-size: 64px !important }
-    .intro::after { content: 'Калькуляторы и каталоги для производителей. aodev.ru'; display: block; margin-top: 28px; font-size: 26px }`,
+    h1 { font-size: 62px !important } .rack { height: 534px !important }
+    .intro::after { content: 'Покупатель считает цену и присылает заявку. aodev.ru'; display: block; margin-top: 28px; font-size: 26px }`,
 });
 await page.waitForTimeout(500);
 await page.screenshot({ path: 'public/og.png' });

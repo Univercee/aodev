@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import sharp from 'sharp';
 
 test('у каждой страницы из карты сайта верные метатеги, картинка и разметка', async ({ page, request }) => {
   const map = await (await request.get('/sitemap-0.xml')).text();
@@ -43,11 +44,37 @@ test('у каждой страницы из карты сайта верные �
   expect(descriptions.size).toBe(paths.length);
 });
 
+for (const name of ['invest', 'easymusic']) {
+  test(`ссылка на демо ${name} показывает свою картинку и описание`, async ({ request }) => {
+    const html = await (await request.get(`/demo/${name}/`)).text();
+    const meta = (key: string) => html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`))?.[1];
+    expect(meta('og:title')).toContain('3D');
+    expect(html).toContain(`<title>${meta('og:title')}</title>`);
+    expect(meta('og:description')).toBe(meta('description'));
+    expect(meta('og:url')).toBe(`https://aodev.ru/demo/${name}/`);
+    expect(meta('og:image')).toBe(`https://aodev.ru/og-${name}.jpg`);
+    const { width, height } = await sharp(await (await request.get(`/og-${name}.jpg`)).body()).metadata();
+    expect([width, height]).toEqual([1200, 630]);
+  });
+}
+
 test('страница 404 закрыта от поисковиков, иконки на месте', async ({ page, request }) => {
   const res = await page.goto('/net-takoy/');
   expect(res!.status()).toBe(404);
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
   for (const href of await page.locator('link[rel*=icon]').evaluateAll((l) => l.map((x) => x.getAttribute('href')!))) {
     expect((await request.get(href)).status(), href).toBe(200);
+  }
+});
+
+test('у всех картинок есть alt и title', async ({ page }) => {
+  for (const path of ['/', '/cases/faers/', '/cases/colibri/', '/cases/checkblade/', '/cases/easymusic/', '/cases/crm-bot/']) {
+    await page.goto(path);
+    const images = await page.locator('img').evaluateAll((all) =>
+      all.map((i) => ({ src: i.getAttribute('src'), alt: i.getAttribute('alt'), title: i.getAttribute('title') })));
+    for (const i of images) {
+      expect(i.alt, `${path} ${i.src}`).toBeTruthy();
+      expect(i.title, `${path} ${i.src}`).toBeTruthy();
+    }
   }
 });

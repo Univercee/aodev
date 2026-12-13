@@ -4,10 +4,11 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Configurator from '../components/Configurator.astro';
 import Contact from '../components/Contact.astro';
+import Demo3d from '../components/Demo3d.astro';
 import Header from '../components/Header.astro';
 import WorkCard from '../components/WorkCard.astro';
 import portrait from '../assets/portrait.jpg';
-import { person, priceText, services, steps, warranty } from '../data/site';
+import { demos, person, priceText, services, steps, warranty } from '../data/site';
 import { PERSON_ID } from '../lib/seo';
 
 const offers = services.map((s) => ({
@@ -25,12 +26,13 @@ const offers = services.map((s) => ({
 const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
 const client = cases.filter((c) => !c.data.own);
 const calculator = services.find((s) => s.id === 'calculator')!;
+const site3d = services.find((s) => s.id === 'site3d')!;
 const own = cases.filter((c) => c.data.own);
 ---
 
 <Base
-  title="Калькуляторы и каталоги для сайтов производителей — aodev"
-  description={`Разрабатываю калькуляторы, конфигураторы и каталоги товаров для сайтов производителей и поставщиков. Калькулятор ${priceText(calculator)}, срок ${calculator.term}.`}
+  title="Калькуляторы для сайта, сайты под ключ и сайты с 3D — aodev"
+  description={`Калькуляторы для сайта ${priceText(calculator)} за ${calculator.term}, сайты под ключ и сайты с 3D-сценой. Дизайн, разработка, SEO и запуск у одного разработчика.`}
   jsonLd={offers}
 >
   <Header />
@@ -38,25 +40,30 @@ const own = cases.filter((c) => c.data.own);
     <div class="hero">
       <div class="wrap stage">
         <div class="intro">
-          <h1>Клиент сам считает заказ и присылает заявку</h1>
-          <p>
-            Делаю калькуляторы, конфигураторы и каталоги для сайтов производителей и поставщиков.
-            Подвигайте ползунки, чтобы увидеть, как это работает.
-          </p>
+          <h1>Калькулятор для&nbsp;вашего сайта</h1>
+          <dl class="offer">
+            <div><dt>Разработка</dt><dd>{priceText(calculator)}</dd></div>
+            <div><dt>Срок</dt><dd>{calculator.term}</dd></div>
+          </dl>
         </div>
         <Configurator />
       </div>
     </div>
 
-    <section class="section wrap" id="works">
-      <h2>Работы для заказчиков</h2>
-      <div class="works">
-        {client.map((entry, i) => <WorkCard entry={entry} lead={i === 0} />)}
-      </div>
-      <h2 class="own">Собственные проекты</h2>
-      <p class="own-note">Здесь видно, что ещё можно заказать: личные кабинеты, админки и связь с другими сервисами.</p>
-      <div class="works">
-        {own.map((entry) => <WorkCard entry={entry} />)}
+    <section class="section sites3d" id="sites-3d">
+      <div class="wrap">
+        <h2>Сайты с 3D</h2>
+        <p class="sites3d-note">{site3d.text}</p>
+        <div class="order">
+          <dl class="offer">
+            <div><dt>Разработка</dt><dd>{priceText(site3d)}</dd></div>
+            <div><dt>Срок</dt><dd>{site3d.term}</dd></div>
+          </dl>
+          <a class="button" href={`https://t.me/${person.telegram}`}>Хочу сайт с 3D</a>
+        </div>
+        <div class="works">
+          {demos.map((demo) => <Demo3d demo={demo} />)}
+        </div>
       </div>
     </section>
 
@@ -102,8 +109,23 @@ const own = cases.filter((c) => c.data.own);
       </ol>
     </section>
 
+    <section class="section wrap" id="works">
+      <h2>Другие работы</h2>
+      <div class="works">
+        {client.map((entry) => <WorkCard entry={entry} row />)}
+      </div>
+    </section>
+
+    <section class="section wrap" id="own">
+      <h2 class="own">Собственные проекты</h2>
+      <p class="own-note">Здесь видно, что ещё можно заказать: личные кабинеты, админки и связь с другими сервисами.</p>
+      <div class="works">
+        {own.map((entry) => <WorkCard entry={entry} />)}
+      </div>
+    </section>
+
     <section class="wrap about" id="about">
-      <Image src={portrait} alt={person.name} widths={[400, 800, 1200]} sizes="(min-width: 48rem) 30vw, 22rem" />
+      <Image src={portrait} alt={`${person.name}, веб-разработчик`} title={person.name} widths={[400, 800, 1200]} sizes="(min-width: 48rem) 30vw, 22rem" />
       <div>
         <h2>Обо мне</h2>
         <p>
@@ -117,30 +139,43 @@ const own = cases.filter((c) => c.data.own);
   </main>
   <Contact
     title="Расскажите, что вы продаёте и как сейчас считаете цену"
-    text="Отвечу, какой калькулятор или каталог подойдёт и сколько он будет стоить."
+    text="Отвечу, что подойдёт: калькулятор, новый сайт или доработка старого. Сразу назову цену."
   />
 </Base>
 
 <style>
   .hero { background: var(--floor); }
+  /* Весь калькулятор помещается в окно: чертёж занимает высоту, которая осталась от остального */
   .stage {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-    grid-template-areas: 'intro rack' 'result rack' 'controls controls';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    grid-template-areas: 'intro rack' 'result rack' 'result controls';
     grid-template-rows: auto 1fr auto;
-    gap: 1.6rem clamp(1.5rem, 4vw, 4rem);
-    padding-block: clamp(0.75rem, 2.5vh, 2rem) 2.5rem;
+    gap: 1rem clamp(1.5rem, 4vw, 4rem);
+    padding-block: clamp(0.5rem, 4svh - 1.2rem, 2rem) 1.5rem;
   }
-  .stage :global(.rack) { max-height: 33rem; }
+  .stage :global(.rack) { height: clamp(12rem, 100svh - 15rem, 33rem); }
   .intro { grid-area: intro; }
-  .intro p { margin-top: 1rem; max-width: 34rem; font-size: 1.125rem; }
+  .intro h1 { font-size: clamp(2rem, min(3.9vw, 8svh), 3.4rem); }
+  /* Цена и срок моей работы: другой цвет, чтобы не путать с расчётом покупателя */
+  .offer { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.1rem 0 0; }
+  .offer div { padding: 0.6rem 1.1rem 0.7rem; border-radius: var(--r); background: #ffd9bf; color: var(--ink); }
+  .offer dt { font-size: 0.9rem; line-height: 1.3; }
+  .offer dd { margin: 0; font-size: 1.5rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
 
   .works {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(3rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 4rem);
     margin-top: 2.5rem;
   }
-  .own { margin-top: clamp(4rem, 7vw, 6rem); font-size: clamp(1.5rem, 2.4vw, 2rem); }
+  .sites3d { background: var(--ink); color: #fff; }
+  .sites3d-note { margin-top: 0.9rem; max-width: 44rem; color: #c9d3f4; }
+  .order { display: grid; justify-items: start; gap: 1.1rem; margin-top: 1.5rem; }
+  .order .offer { margin: 0; }
+  .order .button { background: #fff; color: var(--blue-deep); }
+  .order .button:hover { background: #ffd9bf; color: var(--ink); }
+  #own { padding-top: 0; }
+  .own { font-size: clamp(1.5rem, 2.4vw, 2rem); }
   .own-note { margin-top: 0.8rem; max-width: 40rem; color: var(--muted); }
 
   .prices { background: var(--blue-deep); color: #fff; }
@@ -178,9 +213,16 @@ const own = cases.filter((c) => c.data.own);
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas: 'intro' 'rack' 'controls' 'result';
       grid-template-rows: none;
+      gap: 0.75rem;
+      padding-block: 0 2rem;
     }
-    /* Высота постоянная: иначе ползунки сдвигались бы во время движения */
-    .stage :global(.rack) { height: clamp(16rem, 62vw, 24rem); }
+    .stage :global(.rack) { height: clamp(7rem, 100svh - 32.4rem, 34rem); }
+    .intro h1 { font-size: clamp(1.6rem, 5vw, 2.6rem); }
+    .offer { flex-wrap: nowrap; margin-top: 0.7rem; }
+    .order .offer { width: 100%; }
+    .offer div { flex: 1; max-width: 18rem; padding: 0.4rem 0.8rem 0.5rem; }
+    .offer dt { font-size: 0.85rem; }
+    .offer dd { font-size: 1.3rem; }
     .process ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 48rem) {

@@ -4,11 +4,11 @@ import { DEFAULT_RACK as d, LIMITS, LOADS, drawing, num, price, requestText, rub
 
 const view = drawing(d);
 const fields = [
-  { key: 'sections', label: 'Секций в ряду', unit: '' },
-  { key: 'width', label: 'Длина секции', unit: ' мм' },
-  { key: 'height', label: 'Высота', unit: ' мм' },
-  { key: 'depth', label: 'Глубина', unit: ' мм' },
-  { key: 'shelves', label: 'Полок в секции', unit: '' },
+  { key: 'sections', label: 'Секций', more: ' в ряду', unit: '' },
+  { key: 'width', label: 'Длина', more: ' секции', unit: ' мм' },
+  { key: 'height', label: 'Высота', more: '', unit: ' мм' },
+  { key: 'depth', label: 'Глубина', more: '', unit: ' мм' },
+  { key: 'shelves', label: 'Полок', more: ' в секции', unit: '' },
 ] as const;
 ---
 
@@ -17,16 +17,16 @@ const fields = [
 
   <form class="controls" autocomplete="off">
     {
-      fields.map(({ key, label, unit }) => (
+      fields.map(({ key, label, more, unit }) => (
         <div class="field">
-          <label for={`rack-${key}`}>{label}</label>
+          <label for={`rack-${key}`}>{label}{more && <span class="more">{more}</span>}</label>
           <output for={`rack-${key}`} data-out={key} data-unit={unit}>{num(d[key])}{unit}</output>
           <input type="range" id={`rack-${key}`} name={key} {...LIMITS[key]} value={d[key]} />
         </div>
       ))
     }
     <fieldset class="loads">
-      <legend>Нагрузка на полку, кг</legend>
+      <legend>Нагрузка, кг</legend>
       <div>
         {
           LOADS.map((v) => (
@@ -41,15 +41,14 @@ const fields = [
   </form>
 
   <div class="result">
-    <p class="sum"><span>Итого</span><strong data-sum>{rub(price(d))}</strong></p>
     <div class="request">
       <p>Такую заявку получит ваш менеджер</p>
       <pre data-request>{requestText(d)}</pre>
     </div>
-    <div class="next">
-      <a class="button" href={`https://t.me/${person.telegram}`}>Хочу такой для своего товара</a>
-      <p class="note">Это демо: товар и цены условные.</p>
-    </div>
+    <p class="sum"><span>Цена стеллажа<span class="more"> для покупателя</span></span><strong><span data-sum>{rub(price(d))}</span><span class="star">*</span></strong></p>
+    <p class="note">* Посчитал калькулятор. Это демо, цены условные.</p>
+    <a class="button" href={`https://t.me/${person.telegram}`}>Хочу <span class="more">такой </span>калькулятор</a>
+    <a class="example" href="https://faers.tech/custom-code/calculator" target="_blank" rel="noopener">Примеры работ</a>
   </div>
 </section>
 
@@ -94,7 +93,7 @@ const fields = [
 
 <style>
   .demo { display: contents; }
-  .rack { --dim: 150px; grid-area: rack; width: 100%; height: 100%; min-height: 0; }
+  .rack { --dim: 150px; grid-area: rack; width: 100%; }
   .rack :global(.post.f) { fill: #1c3fb4; }
   .rack :global(.post.s) { fill: #142c80; }
   .rack :global(.post.t) { fill: #4464d0; }
@@ -110,7 +109,7 @@ const fields = [
 
   .controls {
     grid-area: controls;
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem 2.5rem;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem clamp(1rem, 2vw, 2rem);
   }
   .field {
     display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.1rem 0.75rem;
@@ -145,20 +144,51 @@ const fields = [
   .loads input:checked + span { background: var(--blue); color: #fff; }
   .loads input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 2px; }
 
-  .result { grid-area: result; display: grid; align-content: start; gap: 0.8rem; max-width: 36rem; }
-  .sum { display: flex; align-items: baseline; gap: 1rem; }
-  .sum strong { font-size: clamp(2rem, 3vw, 2.6rem); font-weight: 680; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
-  .request { background: #fff; border-radius: 12px 12px 12px 2px; padding: 0.7rem 1.1rem; }
-  .request p { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.35rem; }
-  .request pre { font: inherit; font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; }
-  .next { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.25rem; }
-  .note { font-size: 0.85rem; color: var(--muted); }
-
-  @media (max-width: 62rem) {
-    .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Цена и заявка — одна карточка: это расчёт покупателя, а не стоимость разработки */
+  .result {
+    grid-area: result; align-self: start; max-width: 36rem;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 1.5rem;
   }
+  .sum, .note, .request { grid-column: 1 / -1; background: #fff; padding-inline: 1.1rem; }
+  .sum {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem;
+    padding-block: 0.55rem 0; position: relative; font-size: 0.95rem;
+  }
+  .sum strong { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; }
+  .star { margin-left: 0.08em; color: var(--orange); }
+  .note { padding-bottom: 0.7rem; border-radius: 0 0 12px 2px; font-size: 0.85rem; color: var(--muted); }
+  .request { padding-block: 0.7rem 0.55rem; border-radius: 12px 12px 0 0; }
+  .sum::before { content: ''; position: absolute; inset: 0 1.1rem auto; height: 1px; background: #d3dae6; }
+  .request p { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem; }
+  .request pre { font: inherit; font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; }
+  .button { margin-top: 0.9rem; white-space: pre; }
+  .example { justify-self: start; margin-top: 0.9rem; font-weight: 550; white-space: nowrap; color: var(--blue); }
+
+  @media (min-width: 62.01rem) and (max-width: 78rem) { .controls .more, .button .more { display: none; } }
+  @media (max-width: 62rem) {
+    /* Цена и кнопка в одном ряду, чтобы обе были видны сразу; заявка ниже */
+    .result { grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem; }
+    .sum { grid-area: 1 / 1; display: block; padding: 0.3rem 0.8rem; border-radius: var(--r); font-size: 0.85rem; line-height: 1.3; }
+    .sum strong { display: block; font-size: 1.1rem; }
+    .button { grid-area: 1 / 2; align-self: stretch; margin: 0; padding-inline: 1rem; }
+    .request { border-radius: 12px 12px 12px 2px; }
+    .sum::before { content: none; }
+    .note { grid-area: 2 / 1 / auto / -1; }
+    .example { grid-area: 3 / 1 / auto / -1; margin: 0; }
+    .request { grid-area: 4 / 1 / auto / -1; }
+    .note { padding: 0; background: none; line-height: 1.3; }
+  }
+  @media (max-width: 23rem) {
+    .result { grid-template-columns: minmax(0, 1fr) min-content; }
+    .button { padding-inline: 0.8rem; white-space: normal; text-align: center; line-height: 1.25; }
+  }
+  /* Подписи сокращаются, чтобы параметры на телефоне шли в две колонки */
   @media (max-width: 34rem) {
-    .controls { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+    .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.15rem 1.1rem; }
+    .field, .loads { font-size: 0.9rem; }
+    .loads legend { margin-bottom: 0.1rem; }
+    .more { display: none; }
     .rack { --dim: 190px; }
+    .note { font-size: 0.78rem; }
   }
 </style>

@@ -1,0 +1,9 @@
+---
+/** The first screen of the home page: the mark opens frame by frame while the count runs to 100. */
+import Mark from './Mark.astro';
+---
+
+<div class="loader" aria-hidden="true">
+  <Mark class="loader__mark" />
+  <p class="loader__count"><span>0</span>%</p>
+</div>

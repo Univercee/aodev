@@ -1,0 +1,66 @@
+---
+import { Picture } from 'astro:assets';
+import desert from '../assets/desert.jpg';
+import Contact from '../components/Contact.astro';
+import Globe from '../components/Globe.astro';
+import Icon from '../components/Icon.astro';
+import Journey from '../components/Journey.astro';
+import Marquee from '../components/Marquee.astro';
+import Base from '../layouts/Base.astro';
+import { INNER } from '../lib/base';
+
+const path = [
+  { stage: 'Идея', title: 'Расчёт', text: 'Для чего проект, какого он масштаба и сходятся ли цифры.' },
+  { stage: 'Место', title: 'Участок', text: 'Понятные права, подъезд и сети рядом.' },
+  { stage: 'Бумаги', title: 'Разрешения', text: 'Согласования, подключение и разрешение на стройку.' },
+  { stage: 'Капитал', title: 'Финансы', text: 'Инвесторы и партнёры для готового проекта.' },
+  { stage: 'Стройка', title: 'Строительство', text: 'Проектирование, закупки, подрядчики и пусконаладка.' },
+  { stage: 'Запуск', title: 'Системы', text: 'Сайт, бренд и рабочие программы для новой команды.' },
+  { stage: 'Работа', title: 'Передача', text: 'Готовый объект и поддержка после сдачи.' },
+];
+---
+
+<Base title="Сайт инвестиционной компании с 3D: демо главной страницы" description="Пример сайта с 3D: камера пролетает через стеклянный портал, у каждого сервиса своя модель. Название и контакты компании убраны.">
+  <Journey />
+  <Marquee />
+
+  <section class="section" id="path" aria-labelledby="path-title">
+    <div class="section__head">
+      <p class="eyebrow" data-reveal>Путь проекта</p>
+      <h2 class="section__title section__title--m" id="path-title" data-split>Один проект, <em>все этапы.</em></h2>
+      <p class="section__intro" data-reveal>Приходите с идеей, участком или начатым проектом. Продолжим с того места, где вы остановились.</p>
+    </div>
+    <ol class="cycle cycle--path" data-stagger>
+      {
+        path.map((s) => (
+          <li>
+            <a href={INNER}>
+              <span class="cycle__verb">{s.stage}</span>
+              <span class="cycle__who">{s.title}</span>
+              <span class="cycle__text">{s.text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <p style="margin-top: 40px" data-reveal><a class="btn" href={INNER} data-magnetic>Все сервисы <Icon name="arrow-right" /></a></p>
+  </section>
+
+  <section class="section section--deep" id="where" aria-labelledby="where-title">
+    <div class="section__head">
+      <p class="eyebrow" data-reveal>Регионы</p>
+      <h2 class="section__title" id="where-title" data-split>Четыре региона, одна команда.</h2>
+      <p class="section__intro" data-reveal>Поверните глобус или выберите регион.</p>
+    </div>
+    <Globe />
+  </section>
+
+  <section class="band" aria-label="Финансирование">
+    <div class="band__img" data-parallax="12">
+      <Picture src={desert} alt="" formats={['avif', 'webp']} widths={[960, 1440, 1920, 2560]} sizes="(max-width: 860px) 220vw, 125vw" loading="lazy" />
+    </div>
+    <p class="band__text" data-split>Капитал для проектов и команда, которая их строит.</p>
+  </section>
+
+  <Contact />
+</Base>

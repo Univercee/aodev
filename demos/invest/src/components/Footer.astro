@@ -1,0 +1,28 @@
+---
+import { INNER } from '../lib/base';
+import Mark from './Mark.astro';
+
+const columns = [
+  { label: 'Сервисы', links: ['Сервис 1', 'Сервис 2', 'Сервис 3'] },
+  { label: 'Группа', links: ['Проекты', 'О группе'] },
+  { label: 'Регионы', links: ['Регион 1', 'Регион 2', 'Регион 3', 'Регион 4'] },
+];
+---
+
+<footer class="footer">
+  <div class="footer__top">
+    <p class="footer__line">От плана на бумаге до работающего дела.</p>
+    <Mark class="footer__mark" animate={false} />
+  </div>
+  <nav class="footer__cols" aria-label="Карта сайта">
+    {
+      columns.map((col) => (
+        <div>
+          <p class="footer__label">{col.label}</p>
+          <ul>{col.links.map((name) => <li><a href={INNER}>{name}</a></li>)}</ul>
+        </div>
+      ))
+    }
+  </nav>
+  <div class="footer__legal"><p>Демо: название, логотип, контакты и описания сервисов компании убраны.</p></div>
+</footer>

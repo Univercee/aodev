@@ -63,7 +63,7 @@ const service = services.find((s) => s.id === c.service);
       <figure>
         {
           c.cover ? (
-            <Image src={c.cover} alt={c.coverAlt ?? ''} widths={[640, 1200, 2160]} sizes="(min-width: 84rem) 76rem, 100vw" loading="eager" />
+            <Image src={c.cover} alt={c.coverAlt ?? c.title} title={`${c.title}. ${c.kind}`} widths={[640, 1200, 2160]} sizes="(min-width: 84rem) 76rem, 100vw" loading="eager" />
           ) : (
             <BotChat />
           )

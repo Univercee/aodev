@@ -1,14 +1,15 @@
 ---
 import { person } from '../data/site';
+import Logo from './Logo.astro';
 ---
 
 <header class="top">
   <div class="wrap">
-    <a class="name" href="/">{person.name}</a>
+    <a class="name" href="/" aria-label={`aodev, ${person.name}. На главную`}><Logo /><span>{person.name}</span></a>
     <nav aria-label="Разделы">
-      <a href="/#works">Работы</a>
       <a href="/#prices">Услуги и цены</a>
       <a href="/#process">Как идёт работа</a>
+      <a href="/#works">Работы</a>
       <a href="/#about">Обо мне</a>
     </nav>
     <a class="write" href={`https://t.me/${person.telegram}`}>Написать<span> в Telegram</span></a>
@@ -18,14 +19,25 @@ import { person } from '../data/site';
 <style>
   .top { background: var(--floor); }
   .wrap { display: flex; align-items: center; gap: 2rem; padding-block: 1.1rem; }
-  a { text-decoration: none; }
-  .name { font-weight: 650; white-space: nowrap; }
+  a { text-decoration: none; white-space: nowrap; }
+  .name { display: flex; align-items: center; gap: 0.9rem; font-weight: 550; white-space: nowrap; }
+  .name span { padding-left: 0.9rem; border-left: 1px solid #b4bfd4; }
   nav { display: flex; gap: 1.75rem; margin-left: auto; font-size: 0.95rem; }
   .write { font-size: 0.95rem; font-weight: 600; color: var(--blue); }
+  @media (min-width: 56.01rem) and (max-width: 76rem) {
+    nav { gap: 1.1rem; }
+    .name span { display: none; }
+  }
   @media (max-width: 56rem) {
     .wrap { justify-content: space-between; gap: 1rem; }
     nav, .write span { display: none; }
   }
+  @media (max-width: 34rem) {
+    .name { gap: 0.55rem; }
+    .name span { padding: 0; border: 0; }
+  }
+  /* Знак, имя и «Написать» не помещаются: остаётся логотип */
+  @media (max-width: 23rem) { .name span { display: none; } }
   @media (max-width: 26rem) {
     .name, .write { font-size: 0.9rem; }
     .wrap { gap: 0.5rem; }

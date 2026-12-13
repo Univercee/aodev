@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EasyMusic, сайт с 3D: демо главной страницы</title>
+    <meta name="description" content="Пример сайта с 3D: светящийся нотный стан проходит через всю страницу и отзывается на игру на клавишах." />
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <link rel="icon" type="image/svg+xml" href="/demo/easymusic/favicon.svg" />
+  <meta name="robots" content="noindex" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="aodev" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="EasyMusic, сайт с 3D: демо главной страницы" />
+    <meta property="og:description" content="Пример сайта с 3D: светящийся нотный стан проходит через всю страницу и отзывается на игру на клавишах." />
+    <meta property="og:url" content="https://aodev.ru/demo/easymusic/" />
+    <meta property="og:image" content="https://aodev.ru/og-easymusic.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Нотный стан и ноты в 3D, заголовок «Научитесь слышать музыку»" />
+    <meta name="twitter:card" content="summary_large_image" />
+  <script type="module" crossorigin src="/demo/easymusic/assets/index-DdernshL.js"></script>
+  <link rel="stylesheet" crossorigin href="/demo/easymusic/assets/index-siYQlNr5.css">
+</head>
+
+  <body>
+    <div class="loader" aria-hidden="true">
+      <div>
+        <div class="loader-staff"><i></i><i></i><i></i><i></i><i></i><span class="loader-note">♪</span></div>
+        <div class="loader-count"><span>0</span>%</div>
+      </div>
+    </div>
+
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="bg-fallback" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="progress" aria-hidden="true"></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <div class="cursor-ring" aria-hidden="true"><span></span></div>
+
+    <header class="nav">
+      <a class="logo" href="#top" aria-label="EasyMusic"><svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="9" x2="3" y2="15" /><line x1="7.5" y1="5" x2="7.5" y2="19" /><line x1="12" y1="2" x2="12" y2="22" /><line x1="16.5" y1="6" x2="16.5" y2="18" /><line x1="21" y1="10" x2="21" y2="14" /></svg><span class="logo-name">EasyMusic</span></a>
+      <nav class="nav-links">
+        <a href="#how">Как устроен урок</a>
+        <a href="#features">Возможности</a>
+        <a href="#piano">Попробовать</a>
+        <a href="#langs">Языки</a>
+      </nav>
+      <div class="nav-end">
+        
+        
+        <a class="nav-signin" href="#demo" data-visitor>Войти</a>
+        <a class="btn btn-primary btn-sm" href="#demo" data-magnetic data-visitor>Начать</a>
+        <a class="btn btn-primary btn-sm" href="#demo" data-magnetic data-member hidden>Продолжить</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="top">
+        <div class="hero-inner">
+          <span class="eyebrow"><span class="dot"></span>Сольфеджио для учеников и учителей</span>
+          <h1>
+            <span class="line">Научитесь</span>
+            <span class="line"><em>слышать музыку</em></span>
+          </h1>
+          <p class="lead">Уроки с теорией и интерактивными заданиями: ноты, ритм, интервалы, аккорды и слуховые диктанты. Общедоступные уроки и тесты можно пройти сразу, без регистрации.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#demo" data-magnetic data-visitor
+              >Начать без регистрации
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
+            ></a>
+            <a class="btn btn-primary" href="#demo" data-magnetic data-member hidden
+              >Продолжить обучение
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
+            ></a>
+            <a class="btn btn-ghost" href="#piano" data-magnetic>Сыграть на клавишах</a>
+          </div>
+        </div>
+        <div class="scroll-cue"><span class="mouse"></span>Листайте</div>
+      </section>
+
+      <div class="marquee-wrap">
+        <div class="marquee">
+          <div class="mq-row">
+            <div class="mq-inner">
+              <div class="mq-track">
+                <span>Do</span><i>✦</i><span>Re</span><i>✦</i><span>Mi</span><i>✦</i><span>Fa</span><i>✦</i><span>Sol</span><i>✦</i><span>La</span><i>✦</i><span>Si</span><i>✦</i>
+              </div>
+              <div class="mq-track" aria-hidden="true">
+                <span>Do</span><i>✦</i><span>Re</span><i>✦</i><span>Mi</span><i>✦</i><span>Fa</span><i>✦</i><span>Sol</span><i>✦</i><span>La</span><i>✦</i><span>Si</span><i>✦</i>
+              </div>
+            </div>
+          </div>
+          <div class="mq-row outline">
+            <div class="mq-inner">
+              <div class="mq-track">
+                <span>Ноты</span><i>♪</i><span>Ритм</span><i>♪</i><span>Интервалы</span><i>♪</i><span>Аккорды</span><i>♪</i><span>Диктанты</span><i>♪</i>
+              </div>
+              <div class="mq-track" aria-hidden="true">
+                <span>Ноты</span><i>♪</i><span>Ритм</span><i>♪</i><span>Интервалы</span><i>♪</i><span>Аккорды</span><i>♪</i><span>Диктанты</span><i>♪</i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="kicker">О платформе</div>
+          <h2 class="h2" data-split>Для тех, кто учится, и для тех, кто учит</h2>
+          <p class="sub" data-reveal>Роль выбирается при регистрации, и у каждой свой интерфейс: ученик начинает с каталога курсов, учитель — со студии. Нотный стан, клавиатура и звук работают прямо в браузере.</p>
+          <div class="roles">
+            <article class="role student" data-reveal>
+              <div class="role-head">
+                <span class="role-icon" aria-hidden="true">♪</span>
+                <div>
+                  <span class="role-tag">Ученикам</span>
+                  <h3>Учитесь шаг за шагом</h3>
+                </div>
+              </div>
+              <ul class="role-list">
+                <li><b>Без регистрации</b> — общедоступные уроки и тесты можно пройти сразу; зарегистрируетесь — пройденное сохранится в аккаунте.</li>
+                <li><b>Курсы и уроки в каталоге</b> — общедоступные материалы авторов и то, что открыл вам учитель.</li>
+                <li><b>Теория и задания</b> на нотном стане, клавиатуре и на слух; ответы проверяются сразу.</li>
+                <li><b>Тест после урока и проверка после темы</b> показывают, что усвоено.</li>
+                <li><b>История прохождений</b>: любое можно открыть снова вместе с ответами и решениями.</li>
+                <li><b>Результаты учителю</b> — отправьте свой тест и получите комментарий.</li>
+              </ul>
+              <a class="role-link" href="#demo"
+                >Начать учиться
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
+              ></a>
+            </article>
+            <article class="role teacher" data-reveal>
+              <div class="role-head">
+                <span class="role-icon" aria-hidden="true">𝄞</span>
+                <div>
+                  <span class="role-tag">Учителям</span>
+                  <h3>Создавайте курсы и ведите учеников</h3>
+                </div>
+              </div>
+              <ul class="role-list">
+                <li><b>Студия</b> для своих курсов и отдельных уроков: темы, шаги, тесты, порядок открытия.</li>
+                <li><b>Графический редактор заданий</b> с нотным редактором, редактором ритма и предпросмотром глазами ученика.</li>
+                <li><b>Несколько языков в одном курсе</b>: тексты вводятся сразу для всех языков, которые вы выбрали.</li>
+                <li><b>Приватно или для всех</b>: материалы видны только вам и вашим ученикам, пока вы не опубликуете их в каталоге.</li>
+                <li><b>Ученики по ссылке-приглашению</b> и доступ к приватным курсам для тех, кого вы отметите.</li>
+                <li><b>Результаты учеников</b> во входящих: отметить просмотренным и оставить комментарий.</li>
+              </ul>
+              <a class="role-link" href="#demo" data-visitor
+                >Стать автором
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
+              ></a>
+              <a class="role-link" href="#demo" data-member hidden
+                >Открыть приложение
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
+              ></a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="steps" id="how">
+        <div class="steps-pin">
+          <div class="steps-head">
+            <div>
+              <div class="kicker">Шаг за шагом</div>
+              <h2 class="h2" data-split>Как проходит урок</h2>
+            </div>
+            <div class="steps-progress"><div class="bar"></div></div>
+          </div>
+          <div class="steps-track">
+            <article class="panel">
+              <span class="num">01</span>
+              <div class="viz">
+                <svg class="viz-staff" width="300" height="120" viewBox="0 0 300 120" aria-hidden="true">
+                  <line x1="0" x2="300" y1="20" y2="20" />
+                  <line x1="0" x2="300" y1="40" y2="40" />
+                  <line x1="0" x2="300" y1="60" y2="60" />
+                  <line x1="0" x2="300" y1="80" y2="80" />
+                  <line x1="0" x2="300" y1="100" y2="100" />
+                  <ellipse class="n" cx="50" cy="90" rx="11" ry="8" style="animation-delay: 0s" />
+                  <ellipse class="n" cx="110" cy="70" rx="11" ry="8" style="animation-delay: 0.25s" />
+                  <ellipse class="n st" cx="170" cy="50" rx="10" ry="7" style="animation-delay: 0.5s" />
+                  <ellipse class="n" cx="230" cy="30" rx="11" ry="8" style="animation-delay: 0.75s" />
+                </svg>
+              </div>
+              <div>
+                <h3>Теория</h3>
+                <p>Короткое объяснение с нотными примерами, которые можно послушать. Термины раскрываются подсказкой.</p>
+              </div>
+            </article>
+            <article class="panel">
+              <span class="num">02</span>
+              <div class="viz">
+                <div class="choices" aria-hidden="true"><span class="choice">Do</span><span class="choice correct">Mi</span><span class="choice">Sol</span></div>
+              </div>
+              <div>
+                <h3>Практика</h3>
+                <p>Задания сразу после объяснения: найти ноту, построить интервал, отстучать ритм, записать диктант.</p>
+              </div>
+            </article>
+            <article class="panel">
+              <span class="num">03</span>
+              <div class="viz">
+                <div class="ring" aria-hidden="true">
+                  <svg width="130" height="130" viewBox="0 0 130 130">
+                    <defs>
+                      <linearGradient id="ringGrad" x1="0" x2="1">
+                        <stop offset="0" stop-color="#8f84d6" />
+                        <stop offset="1" stop-color="#cbe9af" />
+                      </linearGradient>
+                    </defs>
+                    <circle class="bgc" cx="65" cy="65" r="52" />
+                    <circle class="fg" cx="65" cy="65" r="52" />
+                  </svg>
+                  <b>84%</b>
+                </div>
+              </div>
+              <div>
+                <h3>Тест урока</h3>
+                <p>В конце урока — тест. Результат остаётся в истории, его можно открыть снова вместе с ответами.</p>
+              </div>
+            </article>
+            <article class="panel">
+              <span class="num">04</span>
+              <div class="viz">
+                <div class="medal-wrap" aria-hidden="true"><div class="medal">𝄞</div></div>
+              </div>
+              <div>
+                <h3>Проверка темы</h3>
+                <p>Проверочное задание после темы собирает пройденное в нескольких уроках вместе.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="container">
+          <div class="kicker">Возможности</div>
+          <h2 class="h2" data-split>Всё для занятий сольфеджио</h2>
+          <div class="features-grid">
+            <article class="card wide">
+              <span class="tag">01</span><span class="glyph" aria-hidden="true">𝄞</span>
+              <h3>Нотный стан и звук</h3>
+              <p>Ноты, ритм и аккорды показаны на стане и звучат прямо в браузере — с метрономом и счётчиком прослушиваний.</p>
+            </article>
+            <article class="card">
+              <span class="tag">02</span><span class="glyph" aria-hidden="true">♫</span>
+              <h3>Тренировка слуха</h3>
+              <p>Интервалы, аккорды и лады на слух, мелодические и ритмические диктанты.</p>
+            </article>
+            <article class="card">
+              <span class="tag">03</span><span class="glyph" aria-hidden="true">♯</span>
+              <h3>Справочник терминов</h3>
+              <p>Термины в теории подсвечены: объяснение появляется при наведении или касании.</p>
+            </article>
+            <article class="card">
+              <span class="tag">04</span><span class="glyph" aria-hidden="true">𝄢</span>
+              <h3>Студия учителя</h3>
+              <p>Свои курсы и уроки в графическом редакторе: нотный стан, ритм, предпросмотр глазами ученика.</p>
+            </article>
+            <article class="card">
+              <span class="tag">05</span><span class="glyph" aria-hidden="true">♭</span>
+              <h3>Ученики и результаты</h3>
+              <p>Приглашение по ссылке, доступ к приватным урокам, результаты тестов с комментариями учителя.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="piano">
+        <div class="container center">
+          <div class="kicker">Попробуйте</div>
+          <h2 class="h2" data-split>Сыграйте прямо здесь</h2>
+          <p class="sub" data-reveal>Нажимайте клавиши мышью, пальцем или на клавиатуре компьютера — сыгранные ноты появятся на стане.</p>
+          <div class="stage">
+            <div class="mini-staff" aria-hidden="true">
+              <div class="lines">
+                <i style="top: 30px"></i><i style="top: 42px"></i><i style="top: 54px"></i><i style="top: 66px"></i><i style="top: 78px"></i>
+              </div>
+              <span class="clef">𝄞</span>
+              <div class="notes"></div>
+            </div>
+            <div class="piano-wrap">
+              <div class="piano">
+                <div class="keys" role="group" aria-label="Пианино"></div>
+              </div>
+            </div>
+          </div>
+          <p class="hint">Белые клавиши — <kbd>A</kbd> … <kbd>;</kbd> · чёрные — <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd></p>
+        </div>
+      </section>
+
+      <section class="depth">
+        <div class="depth-sticky">
+          <h2>Видеть <span>ноты</span><br>и слышать их</h2>
+        </div>
+      </section>
+
+      <section class="section" id="langs">
+        <div class="container langs">
+          <div>
+            <div class="kicker">Языки</div>
+            <h2 class="h2" data-split>Учитесь на родном языке</h2>
+            <p class="sub" data-reveal>Интерфейс переводится на несколько языков, а автор курса сам выбирает, на каких языках его вести. Ученик видит курс на своём языке, если перевод есть.</p>
+            <div class="lang-list" data-reveal><span lang="en">English</span><span lang="ru">Русский</span><span lang="zh">中文</span></div>
+          </div>
+          <div class="cube-wrap" aria-hidden="true">
+            <div class="cube"><div class="face">EN</div><div class="face olive">RU</div><div class="face">中文</div><div class="face olive">♪</div><div class="face">𝄞</div><div class="face olive"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta" id="cta">
+        <div class="rings"><i></i><i></i><i></i><i></i></div>
+        <div class="cta-inner">
+          <div class="kicker kicker-center">Начните сейчас</div>
+          <h2>Первый урок уже ждёт</h2>
+          <p>Попробуйте общедоступные уроки сразу. Зарегистрируйтесь как ученик, чтобы хранить прогресс, или как учитель — чтобы создавать свои курсы и вести учеников.</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="#demo" data-magnetic data-visitor
+              >Попробовать без регистрации
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
+            ></a>
+            <a class="btn btn-primary" href="#demo" data-magnetic data-member hidden
+              >Перейти к урокам
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5" /></svg
+            ></a>
+            <a class="btn btn-ghost" href="#demo" data-magnetic data-visitor>Зарегистрироваться</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container foot">
+        <a class="logo" href="#top"><svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="9" x2="3" y2="15" /><line x1="7.5" y1="5" x2="7.5" y2="19" /><line x1="12" y1="2" x2="12" y2="22" /><line x1="16.5" y1="6" x2="16.5" y2="18" /><line x1="21" y1="10" x2="21" y2="14" /></svg>EasyMusic</a>
+        <nav><a href="#how">Как устроен урок</a><a href="#features">Возможности</a><a href="#langs">Языки</a></nav>
+        <a href="#demo">Конфиденциальность</a>
+        <span>© 2026 EasyMusic</span>
+      </div>
+    </footer>
+
+    
+    
+  <p class="demo-toast" role="status" lang="ru"></p>
+<aside class="demo" lang="ru">Демо главной страницы <a href="/#sites-3d">aodev.ru</a></aside>
+</body>
+</html>
