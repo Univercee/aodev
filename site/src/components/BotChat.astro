@@ -1,0 +1,32 @@
+---
+/** Пример переписки: тексты и кнопки как в боте, имена и задачи вымышленные */
+---
+
+<div class="chat">
+<div class="talk" role="img" aria-label="Пример: бот назначает задачу, сотрудник берёт её в работу и отправляет на проверку">
+  <div class="msg">
+    <p>Вам назначена задача:<br /><b>Подготовить смету для объекта на Садовой</b></p>
+    <p>Дедлайн: 18.12.2026<br />Куратор: Мария Орлова</p>
+    <p class="keys"><span>Принять в работу✅</span></p>
+  </div>
+  <div class="msg">
+    <p>Задача принята в работу✅</p>
+    <p class="keys"><span>Отправить на проверку👀</span></p>
+  </div>
+  <div class="msg own"><p>Смета готова, файл в папке объекта</p></div>
+  <div class="msg"><p>Задача отправлена на проверку✅</p></div>
+</div>
+</div>
+
+<style>
+  .chat {
+    display: grid; align-content: center; justify-items: center;
+    min-height: 100%; padding: clamp(0.9rem, 2.5vw, 1.5rem) clamp(1rem, 6vw, 4rem);
+    background: var(--blue); color: var(--ink); font-size: 0.875rem; line-height: 1.4;
+  }
+  .talk { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; max-width: 30rem; }
+  .msg { width: min(90%, 24rem); padding: 0.55rem 0.85rem; border-radius: 12px 12px 12px 3px; background: #fff; }
+  .own { align-self: flex-end; width: auto; border-radius: 12px 12px 3px 12px; background: #ffd9bf; }
+  .msg p + p { margin-top: 0.4rem; }
+  .keys span { display: block; padding: 0.25rem 0.6rem; border-radius: 5px; background: var(--floor); font-weight: 550; text-align: center; }
+</style>

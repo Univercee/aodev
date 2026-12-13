@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+---
+
+<Base title="Страница не найдена" description="Такой страницы нет.">
+  <Header />
+  <main id="main" class="wrap section">
+    <h1>Такой страницы нет</h1>
+    <p>Возможно, ссылка устарела или в адресе опечатка.</p>
+    <a class="button" href="/">На главную</a>
+  </main>
+</Base>
+
+<style>
+  p { margin-block: 1rem 2rem; font-size: 1.125rem; }
+</style>

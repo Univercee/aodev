@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BotChat from './BotChat.astro';
+
+interface Props {
+  entry: CollectionEntry<'cases'>;
+  lead?: boolean;
+}
+const { entry, lead = false } = Astro.props;
+const c = entry.data;
+const href = `/cases/${entry.id}/`;
+---
+
+<article class:list={['work', { lead }]}>
+  <a class:list={['cover', { chat: !c.cover }]} href={href} tabindex="-1" aria-hidden="true">
+    {
+      c.cover ? (
+        <Image
+          src={c.cover}
+          alt=""
+          widths={[480, 800, 1200, 1800]}
+          sizes={lead ? '(min-width: 62rem) 60vw, 100vw' : '(min-width: 48rem) 45vw, 100vw'}
+        />
+      ) : (
+        <BotChat />
+      )
+    }
+  </a>
+  <div class="about">
+    <h3><a href={href}>{c.title}</a></h3>
+    <p class="muted">{c.kind}</p>
+    <p class="summary">{c.summary}</p>
+    <p class="facts">{c.role}{c.term && <><br />Срок: {c.term.charAt(0).toLowerCase() + c.term.slice(1)}</>}</p>
+    <a class="more" href={href}>Как это сделано<span class="sr">: {c.title}</span></a>
+  </div>
+</article>
+
+<style>
+  .cover {
+    display: block; border-radius: var(--r); overflow: hidden; text-decoration: none;
+    background: var(--floor); aspect-ratio: 16 / 10; box-shadow: 0 0 0 1px #d3dae6;
+  }
+  .cover img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  @media (max-width: 34rem) { .chat { aspect-ratio: auto; } }
+  .about { padding-top: 1.25rem; }
+  h3 a { text-decoration: none; }
+  .summary { margin-top: 0.9rem; max-width: 36rem; }
+  .facts { margin: 0.8rem 0; font-size: 0.925rem; color: var(--muted); }
+  .more { font-weight: 550; color: var(--blue); }
+
+  .lead {
+    grid-column: 1 / -1;
+    display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: end;
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+  .lead .about { padding: 0; }
+  .lead h3 { font-size: 2rem; }
+  @media (max-width: 62rem) {
+    .lead { display: block; }
+    .lead .about { padding-top: 1.25rem; }
+  }
+</style>

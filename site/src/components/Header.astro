@@ -1,0 +1,33 @@
+---
+import { person } from '../data/site';
+---
+
+<header class="top">
+  <div class="wrap">
+    <a class="name" href="/">{person.name}</a>
+    <nav aria-label="Разделы">
+      <a href="/#works">Работы</a>
+      <a href="/#prices">Услуги и цены</a>
+      <a href="/#process">Как идёт работа</a>
+      <a href="/#about">Обо мне</a>
+    </nav>
+    <a class="write" href={`https://t.me/${person.telegram}`}>Написать<span> в Telegram</span></a>
+  </div>
+</header>
+
+<style>
+  .top { background: var(--floor); }
+  .wrap { display: flex; align-items: center; gap: 2rem; padding-block: 1.1rem; }
+  a { text-decoration: none; }
+  .name { font-weight: 650; white-space: nowrap; }
+  nav { display: flex; gap: 1.75rem; margin-left: auto; font-size: 0.95rem; }
+  .write { font-size: 0.95rem; font-weight: 600; color: var(--blue); }
+  @media (max-width: 56rem) {
+    .wrap { justify-content: space-between; gap: 1rem; }
+    nav, .write span { display: none; }
+  }
+  @media (max-width: 26rem) {
+    .name, .write { font-size: 0.9rem; }
+    .wrap { gap: 0.5rem; }
+  }
+</style>

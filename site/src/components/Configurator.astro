@@ -1,0 +1,163 @@
+---
+import { person } from '../data/site';
+import { DEFAULT_RACK as d, LIMITS, LOADS, drawing, num, price, requestText, rub } from '../lib/rack';
+
+const view = drawing(d);
+const fields = [
+  { key: 'sections', label: 'Секций в ряду', unit: '' },
+  { key: 'width', label: 'Длина секции', unit: ' мм' },
+  { key: 'height', label: 'Высота', unit: ' мм' },
+  { key: 'depth', label: 'Глубина', unit: ' мм' },
+  { key: 'shelves', label: 'Полок в секции', unit: '' },
+] as const;
+---
+
+<section class="demo" aria-label="Демо: калькулятор стеллажа">
+  <svg class="rack" viewBox={view.viewBox} role="img" aria-label="Чертёж стеллажа с выбранными размерами" set:html={view.body} />
+
+  <form class="controls" autocomplete="off">
+    {
+      fields.map(({ key, label, unit }) => (
+        <div class="field">
+          <label for={`rack-${key}`}>{label}</label>
+          <output for={`rack-${key}`} data-out={key} data-unit={unit}>{num(d[key])}{unit}</output>
+          <input type="range" id={`rack-${key}`} name={key} {...LIMITS[key]} value={d[key]} />
+        </div>
+      ))
+    }
+    <fieldset class="loads">
+      <legend>Нагрузка на полку, кг</legend>
+      <div>
+        {
+          LOADS.map((v) => (
+            <label>
+              <input type="radio" name="load" value={v} checked={v === d.load} />
+              <span>{v}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+  </form>
+
+  <div class="result">
+    <p class="sum"><span>Итого</span><strong data-sum>{rub(price(d))}</strong></p>
+    <div class="request">
+      <p>Такую заявку получит ваш менеджер</p>
+      <pre data-request>{requestText(d)}</pre>
+    </div>
+    <div class="next">
+      <a class="button" href={`https://t.me/${person.telegram}`}>Хочу такой для своего товара</a>
+      <p class="note">Это демо: товар и цены условные.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { drawing, num, price, requestText, rub, type Rack } from '../lib/rack';
+
+  const root = document.querySelector<HTMLElement>('.demo')!;
+  const form = root.querySelector('form')!;
+  const svg = root.querySelector('svg')!;
+
+  function update() {
+    const data = new FormData(form);
+    const get = (k: keyof Rack) => Number(data.get(k));
+    const rack: Rack = {
+      sections: get('sections'),
+      width: get('width'),
+      height: get('height'),
+      depth: get('depth'),
+      shelves: get('shelves'),
+      load: get('load'),
+    };
+    const view = drawing(rack);
+    svg.setAttribute('viewBox', view.viewBox);
+    svg.innerHTML = view.body;
+    for (const out of root.querySelectorAll<HTMLOutputElement>('[data-out]')) {
+      const key = out.dataset.out as keyof Rack;
+      const text = num(rack[key]) + (out.dataset.unit ?? '');
+      out.textContent = text;
+      const input = form.elements.namedItem(key) as HTMLInputElement;
+      input.setAttribute('aria-valuetext', text);
+      input.style.setProperty('--fill', `${((+input.value - +input.min) / (+input.max - +input.min)) * 100}%`);
+    }
+    root.querySelector('[data-sum]')!.textContent = rub(price(rack));
+    root.querySelector('[data-request]')!.textContent = requestText(rack);
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  update();
+</script>
+
+<style>
+  .demo { display: contents; }
+  .rack { --dim: 150px; grid-area: rack; width: 100%; height: 100%; min-height: 0; }
+  .rack :global(.post.f) { fill: #1c3fb4; }
+  .rack :global(.post.s) { fill: #142c80; }
+  .rack :global(.post.t) { fill: #4464d0; }
+  .rack :global(.shelf.f) { fill: #f2650f; }
+  .rack :global(.shelf.s) { fill: #b9480a; }
+  .rack :global(.shelf.t) { fill: #f7f8fb; }
+  .rack :global(.carton.f) { fill: #c9a57a; }
+  .rack :global(.carton.s) { fill: #a5835b; }
+  .rack :global(.carton.t) { fill: #dfc19b; }
+  .rack :global(.brace) { stroke: #142c80; stroke-width: 34; fill: none; }
+  .rack :global(.dim) { stroke: #566079; stroke-width: 1.2; vector-effect: non-scaling-stroke; fill: none; }
+  .rack :global(.dim-text) { fill: #111a33; font-weight: 500; }
+
+  .controls {
+    grid-area: controls;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem 2.5rem;
+  }
+  .field {
+    display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.1rem 0.75rem;
+    font-size: 0.95rem;
+  }
+  .field output { font-weight: 600; white-space: nowrap; }
+
+  input[type='range'] {
+    grid-column: 1 / -1; width: 100%; height: 2rem; margin: 0;
+    appearance: none; background: none; cursor: pointer;
+  }
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 3px;
+    background: linear-gradient(var(--blue) 0 0) 0 / var(--fill, 50%) 100% no-repeat, #b4bfd4;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    appearance: none; width: 16px; height: 26px; margin-top: -10px;
+    border-radius: 4px; background: var(--orange);
+  }
+  input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: #b4bfd4; }
+  input[type='range']::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--blue); }
+  input[type='range']::-moz-range-thumb {
+    width: 16px; height: 26px; border: 0; border-radius: 4px; background: var(--orange);
+  }
+
+  .loads { border: 0; margin: 0; padding: 0; min-width: 0; font-size: 0.95rem; }
+  .loads legend { padding: 0; margin-bottom: 0.35rem; }
+  .loads div { display: flex; gap: 4px; }
+  .loads label { flex: 1; position: relative; }
+  .loads input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .loads span { display: block; text-align: center; padding: 0.3rem 0; border-radius: 4px; background: #fff; font-weight: 550; }
+  .loads input:checked + span { background: var(--blue); color: #fff; }
+  .loads input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+  .result { grid-area: result; display: grid; align-content: start; gap: 0.8rem; max-width: 36rem; }
+  .sum { display: flex; align-items: baseline; gap: 1rem; }
+  .sum strong { font-size: clamp(2rem, 3vw, 2.6rem); font-weight: 680; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+  .request { background: #fff; border-radius: 12px 12px 12px 2px; padding: 0.7rem 1.1rem; }
+  .request p { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.35rem; }
+  .request pre { font: inherit; font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; }
+  .next { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.25rem; }
+  .note { font-size: 0.85rem; color: var(--muted); }
+
+  @media (max-width: 62rem) {
+    .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 34rem) {
+    .controls { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+    .rack { --dim: 190px; }
+  }
+</style>

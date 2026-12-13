@@ -1,0 +1,100 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import BotChat from '../../components/BotChat.astro';
+import Contact from '../../components/Contact.astro';
+import Header from '../../components/Header.astro';
+import { person, services } from '../../data/site';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: all[(i + 1) % all.length] } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'cases'>;
+  next: CollectionEntry<'cases'>;
+}
+const { entry, next } = Astro.props;
+const c = entry.data;
+const { Content } = await render(entry);
+const service = services.find((s) => s.id === c.service);
+---
+
+<Base title={`${c.title}: ${c.headline} — ${person.name}`} description={c.summary}>
+  <Header />
+  <main id="main">
+    <div class="intro">
+      <div class="wrap">
+        <p>{c.title}. {c.own ? 'Собственный проект' : c.kind}</p>
+        <h1>{c.headline}</h1>
+      </div>
+    </div>
+    <div class="wrap cover">
+      <figure>
+        {
+          c.cover ? (
+            <Image src={c.cover} alt={c.coverAlt ?? ''} widths={[640, 1200, 2160]} sizes="(min-width: 84rem) 76rem, 100vw" loading="eager" />
+          ) : (
+            <BotChat />
+          )
+        }
+      </figure>
+      {!c.cover && <p class="caption">Пример переписки. Имена и задачи вымышлены.</p>}
+    </div>
+    <div class="wrap body">
+      <aside>
+        <dl>
+          <div><dt>Участие</dt><dd>{c.role}</dd></div>
+          {c.term && <div><dt>Срок</dt><dd>{c.term}</dd></div>}
+          <div><dt>Технологии</dt><dd>{c.stack}</dd></div>
+          {c.url && <div><dt>Сайт</dt><dd><a href={c.url} target="_blank" rel="noopener">{new URL(c.url).hostname}</a></dd></div>}
+        </dl>
+      </aside>
+      <div class="text"><Content /></div>
+    </div>
+    <p class="wrap next"><a href={`/cases/${next.id}/`}>Следующая работа: {next.data.title}</a></p>
+  </main>
+  <Contact
+    title="Нужно что-то похожее?"
+    text={service
+      ? `${service.title}: ${service.price}, срок ${service.term}. Опишите задачу, и я скажу точнее.`
+      : 'Опишите задачу, отвечу, возьмусь ли и сколько это стоит.'}
+  />
+</Base>
+
+<style>
+  .intro { background: var(--floor); padding-block: clamp(1.5rem, 4vw, 3rem) clamp(7rem, 16vw, 13rem); }
+  .intro p { color: var(--muted); margin-bottom: 0.8rem; }
+  .intro h1 { max-width: 20em; }
+  .cover { margin-top: calc(-1 * clamp(5rem, 13vw, 10.5rem)); }
+  .cover figure { border-radius: var(--r); overflow: hidden; box-shadow: 0 0 0 1px #d3dae6; }
+  .cover img { width: 100%; height: auto; }
+  .caption { margin-top: 0.6rem; font-size: 0.9rem; color: var(--muted); }
+
+  .body {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+    gap: 2.5rem clamp(2rem, 6vw, 6rem);
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+  dl { margin: 0; display: grid; gap: 1.2rem; }
+  dt { font-size: 0.9rem; color: var(--muted); }
+  dd { margin: 0.1rem 0 0; }
+  dd a { color: var(--blue); font-weight: 550; }
+
+  .text { font-size: 1.125rem; }
+  .text :global(p), .text :global(ul) { max-width: 40rem; margin-top: 1rem; }
+  .text :global(h2) { font-size: 1.75rem; margin-top: 3rem; }
+  .text :global(h2:first-child) { margin-top: 0; }
+  .text :global(strong) { font-weight: 650; }
+  .text :global(li) { position: relative; padding-left: 1.5rem; }
+  .text :global(li + li) { margin-top: 0.5rem; }
+  .text :global(li)::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 0.9rem; height: 4px; background: var(--orange); }
+  .text :global(p:has(> img)) { max-width: none; margin-block: 2rem; }
+  .text :global(img) { width: 100%; height: auto; border-radius: var(--r); box-shadow: 0 0 0 1px #d3dae6; }
+
+  .next { padding-bottom: clamp(3rem, 6vw, 5rem); font-size: 1.125rem; font-weight: 550; }
+
+  @media (max-width: 56rem) { .body { grid-template-columns: minmax(0, 1fr); } }
+</style>

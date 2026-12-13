@@ -1,0 +1,179 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Configurator from '../components/Configurator.astro';
+import Contact from '../components/Contact.astro';
+import Header from '../components/Header.astro';
+import WorkCard from '../components/WorkCard.astro';
+import portrait from '../assets/portrait.jpg';
+import { person, services, steps, warranty } from '../data/site';
+
+const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
+const client = cases.filter((c) => !c.data.own);
+const own = cases.filter((c) => c.data.own);
+---
+
+<Base
+  title={`Калькуляторы, конфигураторы и каталоги для производителей — ${person.name}`}
+  description="Сайты для производителей и поставщиков: калькуляторы стоимости, конфигураторы и каталоги. Клиент сам считает заказ и присылает готовую заявку."
+>
+  <Header />
+  <main id="main">
+    <div class="hero">
+      <div class="wrap stage">
+        <div class="intro">
+          <h1>Клиент сам считает заказ и присылает заявку</h1>
+          <p>
+            Делаю калькуляторы, конфигураторы и каталоги для сайтов производителей и поставщиков.
+            Подвигайте ползунки, чтобы увидеть, как это работает.
+          </p>
+        </div>
+        <Configurator />
+      </div>
+    </div>
+
+    <section class="section wrap" id="works">
+      <h2>Работы для заказчиков</h2>
+      <div class="works">
+        {client.map((entry, i) => <WorkCard entry={entry} lead={i === 0} />)}
+      </div>
+      <h2 class="own">Собственные проекты</h2>
+      <p class="own-note">Здесь видно, что ещё можно заказать: личные кабинеты, админки и связь с другими сервисами.</p>
+      <div class="works">
+        {own.map((entry) => <WorkCard entry={entry} />)}
+      </div>
+    </section>
+
+    <section class="section prices" id="prices">
+      <div class="wrap">
+        <h2>Услуги и цены</h2>
+        <ul>
+          {
+            services.map((s) => (
+              <li>
+                <h3>{s.title}</h3>
+                <div>
+                  <p>{s.text}</p>
+                  <p class="scope">Входит: {s.includes}.</p>
+                  {s.extra && <p class="scope">Дороже: {s.extra}.</p>}
+                </div>
+                <p class="price">
+                  {s.price}
+                  <span>{s.term}</span>
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="other">
+          Нужен личный кабинет, внутренний сервис или что-то другое? Опишите задачу, отвечу, возьмусь ли и сколько это
+          стоит.
+        </p>
+      </div>
+    </section>
+
+    <section class="section wrap process" id="process">
+      <h2>Как идёт работа</h2>
+      <ol>
+        {
+          steps.map((s) => (
+            <li>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="wrap about" id="about">
+      <Image src={portrait} alt={person.name} widths={[400, 800, 1200]} sizes="(min-width: 48rem) 30vw, 22rem" />
+      <div>
+        <h2>Обо мне</h2>
+        <p>
+          Меня зовут Александр, я веб-разработчик. Делаю сайты, сервисы и Telegram-ботов, а потом запускаю их на
+          сервере и поддерживаю.
+        </p>
+        <p>Вы общаетесь напрямую со мной, без менеджеров. Цену и срок называю до начала работы и фиксирую письменно.</p>
+        <p><strong>{warranty}</strong></p>
+      </div>
+    </section>
+  </main>
+  <Contact
+    title="Расскажите, что вы продаёте и как сейчас считаете цену"
+    text="Отвечу, какой калькулятор или каталог подойдёт и сколько он будет стоить."
+  />
+</Base>
+
+<style>
+  .hero { background: var(--floor); }
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-areas: 'intro rack' 'result rack' 'controls controls';
+    grid-template-rows: auto 1fr auto;
+    gap: 1.6rem clamp(1.5rem, 4vw, 4rem);
+    padding-block: clamp(0.75rem, 2.5vh, 2rem) 2.5rem;
+  }
+  .stage :global(.rack) { max-height: 33rem; }
+  .intro { grid-area: intro; }
+  .intro p { margin-top: 1rem; max-width: 34rem; font-size: 1.125rem; }
+
+  .works {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(3rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 4rem);
+    margin-top: 2.5rem;
+  }
+  .own { margin-top: clamp(4rem, 7vw, 6rem); font-size: clamp(1.5rem, 2.4vw, 2rem); }
+  .own-note { margin-top: 0.8rem; max-width: 40rem; color: var(--muted); }
+
+  .prices { background: var(--blue-deep); color: #fff; }
+  .prices ul { margin-top: 2rem; }
+  .prices li {
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.8fr) 11rem;
+    gap: 0.6rem clamp(1.5rem, 4vw, 4rem); align-items: baseline;
+    padding-block: 1.5rem; border-top: 1px solid #ffffff3d;
+  }
+  .scope { margin-top: 0.4rem; font-size: 0.95rem; color: #c9d3f4; }
+  .price { font-size: 1.3rem; font-weight: 600; white-space: nowrap; text-align: right; }
+  .price span { display: block; font-size: 0.95rem; font-weight: 400; color: #c9d3f4; }
+  .other { margin-top: 1.5rem; max-width: 42rem; }
+
+  .process ol { counter-reset: s; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; margin-top: 2.5rem; }
+  .process li { counter-increment: s; }
+  .process li::before {
+    content: counter(s); display: block; margin-bottom: 0.9rem;
+    font-size: 2.6rem; font-weight: 700; line-height: 1; color: var(--orange);
+  }
+  .process li p { margin-top: 0.5rem; color: var(--muted); }
+
+  .about {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem clamp(1.5rem, 5vw, 5rem); align-items: center;
+    padding-bottom: clamp(4rem, 8vw, 7rem); font-size: 1.125rem;
+  }
+  .about img { width: 100%; max-width: 24rem; height: auto; border-radius: var(--r); }
+  .about h2 { margin-bottom: 1.5rem; }
+  .about p { max-width: 40rem; }
+  .about p + p { margin-top: 1rem; }
+  .about strong { font-weight: 650; }
+
+  @media (max-width: 62rem) {
+    .stage {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'intro' 'rack' 'controls' 'result';
+      grid-template-rows: none;
+    }
+    /* Высота постоянная: иначе ползунки сдвигались бы во время движения */
+    .stage :global(.rack) { height: clamp(16rem, 62vw, 24rem); }
+    .process ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 48rem) {
+    .works, .about, .prices li { grid-template-columns: minmax(0, 1fr); }
+    .price { text-align: left; }
+    .price span { display: inline; margin-left: 0.5em; }
+  }
+  @media (max-width: 30rem) {
+    .process ol { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

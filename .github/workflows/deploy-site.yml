@@ -1,0 +1,79 @@
+name: Deploy site
+
+# Проверяет и собирает сайт, выкладывает на сервер по SSH; отдаёт его nginx (deploy/nginx-aodev.conf).
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+    working-directory: site
+
+jobs:
+  deploy:
+    # Выкладка включается переменной репозитория DEPLOY_ENABLED=true (Settings → Variables)
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://aodev.ru
+    env:
+      SITE_PATH: /var/www/aodev
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run check:ready
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+
+      - id: release
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > dist/version.txt
+          echo "name=$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/ssh-setup
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          user: ${{ secrets.SSH_USER }}
+          port: ${{ vars.SSH_PORT }}
+          key: ${{ secrets.SSH_KEY }}
+          known-hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
+
+      # Каждая сборка лежит в своей папке, ссылка current переключается одним действием.
+      # Хранятся 5 последних. Откат: ln -sfn releases/<старая> current
+      - name: Upload and switch
+        env:
+          RELEASE: ${{ steps.release.outputs.name }}
+        run: |
+          set -euo pipefail
+          tar -C dist -czf - . | ssh target "set -e
+            mkdir -p '$SITE_PATH/releases/$RELEASE'
+            tar -xzf - --no-same-owner -C '$SITE_PATH/releases/$RELEASE'
+            chmod -R a+rX '$SITE_PATH/releases/$RELEASE'
+            cd '$SITE_PATH'
+            ln -sfn 'releases/$RELEASE' current.tmp
+            mv -Tf current.tmp current
+            ls -1d releases/*/ | sort | head -n -5 | xargs -r rm -rf
+          "
+
+      - name: Check the live site
+        run: |
+          live="$(curl -fsS --retry 3 --retry-delay 2 "https://aodev.ru/version.txt?$GITHUB_RUN_ID")"
+          [ "$live" = "$GITHUB_SHA" ] || { echo "::error::aodev.ru отдаёт $live, ожидалось $GITHUB_SHA"; exit 1; }
