@@ -16,8 +16,7 @@ export const person = {
  * Номер счётчика Яндекс Метрики. Пусто — нет ни счётчика, ни плашки о cookie,
  * а тексты /privacy/ и /cookies/ говорят, что аналитики на сайте нет.
  */
-const METRIKA_ID = '';
-export const metrikaId: string = import.meta.env.PUBLIC_METRIKA_ID || METRIKA_ID;
+export const metrikaId: string = '115058385';
 
 /** Дата последней правки /privacy/ и /cookies/ */
 export const legalDate = '13 декабря 2026 года';

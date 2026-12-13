@@ -43,7 +43,8 @@ a:hover { color: var(--blue); }
   min-height: 3rem; padding: 0.6rem 1.35rem;
   border-radius: var(--r);
   background: var(--blue); color: #fff;
-  font-weight: 550; text-decoration: none;
+  font: inherit; font-weight: 550; text-decoration: none;
+  border: 0; cursor: pointer;
 }
 .button:hover { background: var(--blue-deep); color: #fff; }
 

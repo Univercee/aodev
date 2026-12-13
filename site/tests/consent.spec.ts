@@ -1,7 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 
-test.use({ baseURL: 'http://localhost:4323' });
-
 /** Вместо настоящего tag.js — пустой ответ; запоминаем обращения к Яндексу */
 async function watch(page: Page) {
   const calls: string[] = [];
@@ -52,10 +50,13 @@ test('после согласия счётчик загружается и по�
     document.cookie = '_ym_uid=1; path=/';
     localStorage.setItem('_ym_uid', '1');
   });
-  await page.getByRole('button', { name: 'Настройки cookie' }).click();
+  await page.goto('/cookies/');
+  await expect(box(page)).toBeHidden();
+  await page.getByRole('button', { name: 'Дать или отозвать согласие' }).click();
+  await expect(page.getByRole('button', { name: 'Разрешить' })).toBeFocused();
   await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Отказаться' }).click()]);
   expect(await page.evaluate(() => [document.cookie, localStorage.getItem('_ym_uid')])).toEqual(['', null]);
-  expect(calls).toHaveLength(2);
+  expect(calls).toHaveLength(3);
 });
 
 for (const width of [320, 1440]) {

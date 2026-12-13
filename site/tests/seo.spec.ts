@@ -51,12 +51,3 @@ test('страница 404 закрыта от поисковиков, икон�
     expect((await request.get(href)).status(), href).toBe(200);
   }
 });
-
-test('без номера счётчика нет ни плашки, ни запросов к другим сайтам', async ({ page }) => {
-  const foreign: string[] = [];
-  page.on('request', (r) => new URL(r.url()).hostname !== 'localhost' && foreign.push(r.url()));
-  await page.goto('/');
-  await expect(page.locator('.consent')).toHaveCount(0);
-  await page.waitForLoadState('networkidle');
-  expect(foreign).toEqual([]);
-});

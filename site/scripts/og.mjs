@@ -5,7 +5,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.goto(process.argv[2] ?? 'http://localhost:4322/');
 await page.addStyleTag({
-  content: `.draft, header, .controls, .result, .intro p { display: none !important }
+  content: `.consent, .draft, header, .controls, .result, .intro p { display: none !important }
     .hero { height: 630px } .wrap { padding-inline: 64px !important }
     .stage { height: 630px; padding: 48px 64px !important; align-items: center;
       grid-template: 'intro rack' 1fr / 1fr 1.15fr !important }
@@ -18,7 +18,7 @@ await page.screenshot({ path: 'public/og.png' });
 // Кейс бота: обложки нет, снимаем саму переписку
 await page.goto(new URL('/cases/crm-bot/', page.url()).href);
 await page.addStyleTag({
-  content: `.chat { position: fixed !important; inset: 0; z-index: 99; padding: 0 !important; font-size: 23px !important }
+  content: `.consent { display: none !important } .chat { position: fixed !important; inset: 0; z-index: 99; padding: 0 !important; font-size: 23px !important }
     .talk { max-width: 800px !important } .msg { width: 640px !important } .msg.own { width: auto !important }`,
 });
 await page.waitForTimeout(300);
