@@ -1,5 +1,5 @@
 name: SSH setup
-description: Configures the host alias "target" for ssh/scp to the deploy server (secrets of the "production" environment)
+description: Configures the host alias "target" for ssh/scp to the deploy server (repository secrets)
 
 inputs:
   host:
@@ -29,7 +29,7 @@ runs:
       run: |
         set -euo pipefail
         for name in SSH_HOST SSH_USER SSH_KEY SSH_KNOWN_HOSTS; do
-          [ -n "${!name}" ] || { echo "::error::Set the secret $name in the 'production' environment"; exit 1; }
+          [ -n "${!name}" ] || { echo "::error::Set the repository secret $name"; exit 1; }
         done
         mkdir -p ~/.ssh && chmod 700 ~/.ssh
         printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
