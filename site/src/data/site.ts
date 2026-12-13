@@ -12,6 +12,16 @@ export const person = {
   phone: '',
 };
 
+/**
+ * Номер счётчика Яндекс Метрики. Пусто — нет ни счётчика, ни плашки о cookie,
+ * а тексты /privacy/ и /cookies/ говорят, что аналитики на сайте нет.
+ */
+const METRIKA_ID = '';
+export const metrikaId: string = import.meta.env.PUBLIC_METRIKA_ID || METRIKA_ID;
+
+/** Дата последней правки /privacy/ и /cookies/ */
+export const legalDate = '13 декабря 2026 года';
+
 /** Срок бесплатного исправления ошибок после сдачи */
 export const warranty = 'В течение месяца после сдачи бесплатно исправляю ошибки.';
 
@@ -23,7 +33,8 @@ export interface Service {
   includes: string;
   /** Что делает дороже */
   extra?: string;
-  price: string;
+  /** Цена «от», рублей */
+  priceFrom: number;
   term: string;
 }
 
@@ -35,7 +46,7 @@ export const services: Service[] = [
     text: 'Встраивается в ваш сайт, переделывать его не нужно. Клиент выбирает параметры, видит цену и отправляет готовую заявку.',
     includes: 'один товар, до 10 параметров, расчёт по вашей формуле, заявка на почту',
     extra: '3D, чертёж, несколько товаров, связь с CRM',
-    price: 'от\u00a025\u00a0000\u00a0₽',
+    priceFrom: 25_000,
     term: '2 недели',
   },
   {
@@ -44,7 +55,7 @@ export const services: Service[] = [
     text: 'Клиент находит товар по фильтрам и запрашивает расчёт. Товары и цены вы потом меняете сами.',
     includes: 'загрузка товаров из Excel, поиск, фильтры, карточки, заявки',
     extra: 'индивидуальный дизайн, подготовка данных, онлайн-оплата',
-    price: 'от\u00a060\u00a0000\u00a0₽',
+    priceFrom: 60_000,
     term: 'месяц',
   },
   {
@@ -53,7 +64,7 @@ export const services: Service[] = [
     text: 'Принимает заявки или ведёт задачи сотрудников: кто делает, к какому сроку, что уже готово.',
     includes: 'один сценарий, кнопки, уведомления, запуск на сервере',
     extra: 'роли и отделы, оплата, связь с CRM или таблицами',
-    price: 'от\u00a025\u00a0000\u00a0₽',
+    priceFrom: 25_000,
     term: '2 недели',
   },
   {
@@ -61,7 +72,7 @@ export const services: Service[] = [
     title: 'Сервер и выкладка',
     text: 'Переезд на новый хостинг, HTTPS, резервные копии и автоматическое обновление сайта.',
     includes: 'один сайт на одном сервере',
-    price: 'от\u00a05\u00a0000\u00a0₽',
+    priceFrom: 5_000,
     term: '1–3 дня',
   },
   {
@@ -69,10 +80,12 @@ export const services: Service[] = [
     title: 'Поддержка',
     text: 'Мелкие правки, обновления и контроль, что сайт работает.',
     includes: 'до 3 часов работы в месяц',
-    price: 'от\u00a05\u00a0000\u00a0₽',
+    priceFrom: 5_000,
     term: 'в месяц',
   },
 ];
+
+export const priceText = (s: Service) => `от\u00a0${s.priceFrom.toLocaleString('ru-RU')}\u00a0₽`;
 
 export const steps = [
   { title: 'Созвон', text: 'Полчаса, бесплатно. Разбираемся, что нужно и стоит ли это делать.' },

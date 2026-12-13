@@ -27,7 +27,7 @@ test('все внутренние ссылки открываются, стра�
 
 test('якоря меню ведут на разделы главной', async ({ page }) => {
   await page.goto('/cases/faers/');
-  const anchors = await page.locator('nav a').evaluateAll((a) => a.map((x) => x.getAttribute('href')!.split('#')[1]));
+  const anchors = await page.locator('header nav a').evaluateAll((a) => a.map((x) => x.getAttribute('href')!.split('#')[1]));
   await page.goto('/');
   for (const id of anchors) await expect(page.locator(`#${id}`)).toHaveCount(1);
 });

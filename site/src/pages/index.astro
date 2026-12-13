@@ -7,16 +7,31 @@ import Contact from '../components/Contact.astro';
 import Header from '../components/Header.astro';
 import WorkCard from '../components/WorkCard.astro';
 import portrait from '../assets/portrait.jpg';
-import { person, services, steps, warranty } from '../data/site';
+import { person, priceText, services, steps, warranty } from '../data/site';
+import { PERSON_ID } from '../lib/seo';
 
+const offers = services.map((s) => ({
+  '@type': 'Service',
+  name: s.title,
+  description: s.text,
+  provider: { '@id': PERSON_ID },
+  areaServed: 'RU',
+  offers: {
+    '@type': 'Offer',
+    url: new URL('/#prices', Astro.site).href,
+    priceSpecification: { '@type': 'PriceSpecification', minPrice: s.priceFrom, priceCurrency: 'RUB' },
+  },
+}));
 const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
 const client = cases.filter((c) => !c.data.own);
+const calculator = services.find((s) => s.id === 'calculator')!;
 const own = cases.filter((c) => c.data.own);
 ---
 
 <Base
-  title={`Калькуляторы, конфигураторы и каталоги для производителей — ${person.name}`}
-  description="Сайты для производителей и поставщиков: калькуляторы стоимости, конфигураторы и каталоги. Клиент сам считает заказ и присылает готовую заявку."
+  title="Калькуляторы и каталоги для сайтов производителей — aodev"
+  description={`Разрабатываю калькуляторы, конфигураторы и каталоги товаров для сайтов производителей и поставщиков. Калькулятор ${priceText(calculator)}, срок ${calculator.term}.`}
+  jsonLd={offers}
 >
   <Header />
   <main id="main">
@@ -59,7 +74,7 @@ const own = cases.filter((c) => c.data.own);
                   {s.extra && <p class="scope">Дороже: {s.extra}.</p>}
                 </div>
                 <p class="price">
-                  {s.price}
+                  {priceText(s)}
                   <span>{s.term}</span>
                 </p>
               </li>

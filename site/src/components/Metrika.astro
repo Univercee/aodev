@@ -1,0 +1,128 @@
+---
+import { metrikaId } from '../data/site';
+---
+
+{/* Счётчик загружается только после «Разрешить». До выбора и при отказе запросов к Яндексу нет. */}
+<section class="consent" data-metrika={metrikaId} aria-label="Согласие на аналитику" hidden>
+  <p>
+    Разрешить Яндекс Метрику? Она ставит cookie и показывает мне, какие страницы смотрят.{' '}
+    <a href="/cookies/">Текст согласия</a>
+  </p>
+  <div>
+    <button type="button" data-choice="yes">Разрешить</button>
+    <button type="button" data-choice="no">Отказаться</button>
+  </div>
+</section>
+
+<script>
+  type Ym = ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
+  const w = window as unknown as Record<string, unknown> & { ym?: Ym };
+
+  const KEY = 'analytics-consent';
+  // Увеличить, если изменился текст согласия: у всех спросим заново
+  const VERSION = 1;
+  const YEAR = 365 * 24 * 3600 * 1000;
+
+  const box = document.querySelector<HTMLElement>('.consent')!;
+  const id = Number(box.dataset.metrika);
+
+  function saved(): boolean | null {
+    try {
+      const c = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+      return c && c.version === VERSION && Date.now() - Date.parse(c.at) < YEAR ? c.allowed === true : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function start() {
+    if (w.ym) return;
+    const ym: Ym = (...args) => void (ym.a ??= []).push(args);
+    ym.l = Date.now();
+    w.ym = ym;
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://mc.yandex.ru/metrika/tag.js';
+    document.head.append(script);
+    // Вебвизор выключен: он записывает действия посетителя, а в тексте согласия этого нет
+    ym(id, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false });
+  }
+
+  function forget() {
+    w[`disableYaCounter${id}`] = true;
+    const domain = location.hostname.split('.').slice(-2).join('.');
+    for (const item of document.cookie.split('; ')) {
+      const name = item.split('=')[0];
+      if (!/^(_ym|ymex|yabs|gdpr)/.test(name)) continue;
+      for (const d of ['', `; domain=${location.hostname}`, `; domain=.${domain}`]) document.cookie = `${name}=; path=/; max-age=0${d}`;
+    }
+    try {
+      for (const key of Object.keys(localStorage)) if (key.startsWith('_ym') || key === 'zz') localStorage.removeItem(key);
+    } catch {}
+  }
+
+  box.addEventListener('click', (e) => {
+    const choice = (e.target as HTMLElement).closest<HTMLElement>('[data-choice]')?.dataset.choice;
+    if (!choice) return;
+    const allowed = choice === 'yes';
+    const at = new Date().toISOString();
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ allowed, version: VERSION, at }));
+    } catch {}
+    box.hidden = true;
+    if (allowed) {
+      start();
+      w.ym!(id, 'params', { consent: { version: VERSION, at } });
+    } else {
+      const wasOn = Boolean(w.ym);
+      forget();
+      if (wasOn) location.reload();
+    }
+  });
+
+  for (const button of document.querySelectorAll('[data-cookie-settings]')) {
+    button.addEventListener('click', () => {
+      box.hidden = false;
+      box.querySelector('button')!.focus();
+    });
+  }
+
+  // Цели: telegram, email, calculator. Такие же нужно создать в Метрике (тип «JavaScript-событие»)
+  const goal = (name: string) => w.ym?.(id, 'reachGoal', name);
+  document.addEventListener('goal', (e) => goal((e as CustomEvent<string>).detail));
+  document.addEventListener('click', (e) => {
+    const href = (e.target as Element).closest?.('a')?.getAttribute('href') ?? '';
+    if (href.startsWith('https://t.me/')) goal('telegram');
+    if (href.startsWith('mailto:')) goal('email');
+  });
+
+  const choice = saved();
+  if (choice === null) box.hidden = false;
+  else if (choice) start();
+</script>
+
+<style>
+  .consent {
+    position: fixed; z-index: 8; left: 1rem; bottom: 1rem;
+    width: min(27rem, calc(100% - 2rem)); padding: 1.1rem 1.25rem;
+    border-radius: var(--r); background: var(--ink); color: #fff; font-size: 0.95rem;
+  }
+  .consent[hidden] { display: none; }
+  a:hover { color: inherit; }
+  div { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.9rem; }
+  button {
+    min-height: 2.75rem; border: 0; border-radius: var(--r); background: #fff; color: var(--ink);
+    font: inherit; font-weight: 550; cursor: pointer;
+  }
+  button:hover { background: var(--floor); }
+
+  /* На широком экране — низкая полоса, чтобы не закрывать кнопку и калькулятор */
+  @media (min-width: 48rem) {
+    .consent {
+      left: 0; right: 0; bottom: 0; width: auto; padding: 0.75rem var(--pad); border-radius: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 2rem;
+    }
+    div { flex: none; margin: 0; }
+    button { min-width: 8.5rem; }
+  }
+</style>

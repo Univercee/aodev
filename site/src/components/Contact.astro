@@ -1,5 +1,6 @@
 ---
 import { person } from '../data/site';
+import LegalLinks from './LegalLinks.astro';
 
 interface Props {
   title: string;
@@ -17,7 +18,10 @@ const { title, text } = Astro.props;
       <a class="way" href={`mailto:${person.email}`}>{person.email}</a>
       {person.phone && <a class="way" href={`tel:${person.phone.replace(/[^+\d]/g, '')}`}>{person.phone}</a>}
     </div>
-    <p class="sign">{person.name}, веб-разработчик</p>
+    <div class="bottom">
+      <p>{person.name}, веб-разработчик</p>
+      <LegalLinks />
+    </div>
   </div>
 </footer>
 
@@ -27,5 +31,5 @@ const { title, text } = Astro.props;
   .text { margin-top: 1rem; font-size: 1.125rem; max-width: 38rem; }
   .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 2rem; }
   .way { font-size: 1.125rem; font-weight: 550; }
-  .sign { margin-top: 4.5rem; font-size: 0.925rem; color: var(--muted); }
+  .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; margin-top: 4.5rem; font-size: 0.925rem; color: var(--muted); }
 </style>

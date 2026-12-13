@@ -1,25 +1,59 @@
 ---
 import '../styles/global.css';
-import { drafts, person, services } from '../data/site';
+import Metrika from '../components/Metrika.astro';
+import portrait from '../assets/portrait.jpg';
+import { drafts, metrikaId, person } from '../data/site';
+import { PERSON_ID, SITE_ID } from '../lib/seo';
 
 interface Props {
   title: string;
   description: string;
+  type?: 'website' | 'article';
+  /** Картинка 1200×630 для ссылок в мессенджерах и соцсетях */
+  image?: string;
+  imageAlt?: string;
+  /** false — страница закрыта от поисковиков */
+  index?: boolean;
+  /** Разметка schema.org этой страницы, кроме сайта и автора */
+  jsonLd?: object[];
 }
-const { title, description } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const jsonLd = {
+const {
+  title,
+  description,
+  type = 'website',
+  image = '/og.png',
+  imageAlt = 'Чертёж стеллажа с размерами и надпись: «Клиент сам считает заказ и присылает заявку»',
+  index = true,
+  jsonLd = [],
+} = Astro.props;
+const visible = index && drafts.length === 0;
+const abs = (path: string) => new URL(path, Astro.site).href;
+const canonical = abs(Astro.url.pathname);
+const graph = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: person.name,
-  jobTitle: 'Веб-разработчик',
-  url: Astro.site?.href,
-  email: person.email,
-  sameAs: [`https://t.me/${person.telegram}`],
-  makesOffer: services.map((s) => ({
-    '@type': 'Offer',
-    itemOffered: { '@type': 'Service', name: s.title, description: s.text },
-  })),
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': SITE_ID,
+      url: abs('/'),
+      name: 'aodev',
+      alternateName: person.name,
+      inLanguage: 'ru',
+      publisher: { '@id': PERSON_ID },
+    },
+    {
+      '@type': 'Person',
+      '@id': PERSON_ID,
+      name: person.name,
+      jobTitle: 'Веб-разработчик',
+      url: abs('/'),
+      image: abs(portrait.src),
+      email: person.email,
+      sameAs: [`https://t.me/${person.telegram}`],
+      knowsAbout: ['Калькуляторы для сайтов', 'Конфигураторы товаров', 'Каталоги на WordPress', 'Telegram-боты'],
+    },
+    ...jsonLd,
+  ],
 };
 ---
 
@@ -30,23 +64,29 @@ const jsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {drafts.length > 0 && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta property="og:type" content="website" />
+    {visible ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="icon" href="/favicon-120.png" type="image/png" sizes="120x120" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#e6eaf1" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="aodev" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/og.png', Astro.site).href} />
+    {visible && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={abs(image)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {visible && <script is:inline type="application/ld+json" set:html={JSON.stringify(graph).replaceAll('<', '\\u003c')} />}
   </head>
   <body>
     <a class="skip" href="#main">К содержанию</a>
     {drafts.length > 0 && <p class="draft">Черновик. Пока условные: {drafts.join(', ')}</p>}
     <slot />
+    {metrikaId && <Metrika />}
   </body>
 </html>

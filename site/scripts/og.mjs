@@ -1,4 +1,4 @@
-// Картинка для ссылок в мессенджерах: npm run build && npm run preview -- --port 4322, затем node scripts/og.mjs
+// Картинки для ссылок в мессенджерах: npm run build && npm run preview -- --port 4322, затем node scripts/og.mjs
 import { chromium } from '@playwright/test';
 
 const browser = await chromium.launch();
@@ -14,4 +14,13 @@ await page.addStyleTag({
 });
 await page.waitForTimeout(500);
 await page.screenshot({ path: 'public/og.png' });
+
+// Кейс бота: обложки нет, снимаем саму переписку
+await page.goto(new URL('/cases/crm-bot/', page.url()).href);
+await page.addStyleTag({
+  content: `.chat { position: fixed !important; inset: 0; z-index: 99; padding: 0 !important; font-size: 23px !important }
+    .talk { max-width: 800px !important } .msg { width: 640px !important } .msg.own { width: auto !important }`,
+});
+await page.waitForTimeout(300);
+await page.screenshot({ path: 'public/og-bot.png' });
 await browser.close();

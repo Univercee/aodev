@@ -87,6 +87,7 @@ const fields = [
   }
 
   form.addEventListener('input', update);
+  form.addEventListener('input', () => document.dispatchEvent(new CustomEvent('goal', { detail: 'calculator' })), { once: true });
   form.addEventListener('submit', (e) => e.preventDefault());
   update();
 </script>

@@ -1,0 +1,15 @@
+---
+import { metrikaId } from '../data/site';
+---
+
+<ul>
+  <li><a href="/privacy/">Персональные данные</a></li>
+  <li><a href="/cookies/">Cookie</a></li>
+  {metrikaId && <li><button type="button" data-cookie-settings>Настройки cookie</button></li>}
+</ul>
+
+<style>
+  ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; }
+  button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; cursor: pointer; }
+  button:hover { color: var(--blue); }
+</style>

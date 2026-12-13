@@ -14,6 +14,9 @@ const cases = defineCollection({
       /** Заголовок страницы кейса: что получил пользователь */
       headline: z.string(),
       summary: z.string(),
+      /** Заголовок и описание для поиска и ссылок в мессенджерах */
+      seoTitle: z.string().max(65),
+      seoDescription: z.string().min(80).max(170),
       role: z.string(),
       term: z.string().optional(),
       stack: z.string(),

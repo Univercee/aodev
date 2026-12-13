@@ -1,17 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
+import LegalLinks from '../components/LegalLinks.astro';
 import Header from '../components/Header.astro';
 ---
 
-<Base title="Страница не найдена" description="Такой страницы нет.">
+<Base title="Страница не найдена" description="Такой страницы нет." index={false}>
   <Header />
   <main id="main" class="wrap section">
     <h1>Такой страницы нет</h1>
     <p>Возможно, ссылка устарела или в адресе опечатка.</p>
     <a class="button" href="/">На главную</a>
   </main>
+  <footer class="wrap foot"><LegalLinks /></footer>
 </Base>
 
 <style>
+  .foot { padding-bottom: 2.5rem; font-size: 0.925rem; color: var(--muted); }
   p { margin-block: 1rem 2rem; font-size: 1.125rem; }
 </style>

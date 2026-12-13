@@ -5,6 +5,8 @@ title: Checkblade
 kind: Разбор шахматных партий
 headline: Разбор шахматной партии прямо в браузере, без регистрации
 summary: Загрузка партий с Chess.com и Lichess, оценка каждого хода, игра с движком и статистика игрока.
+seoTitle: "Checkblade: разбор шахматных партий прямо в браузере"
+seoDescription: "Собственный проект: загрузка партий с Chess.com и Lichess, оценка каждого хода, игра с движком и статистика игрока. Без регистрации."
 role: Весь проект
 stack: React, TypeScript, Fastify, nginx
 url: https://checkblade.ru
