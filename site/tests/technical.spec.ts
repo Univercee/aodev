@@ -17,8 +17,8 @@ test('robots.txt и карта сайта ссылаются на существ
 
 test('в llms.txt все услуги с ценами, а ссылки открываются', async ({ request }) => {
   const text = await (await request.get('/llms.txt')).text();
-  expect(text).toMatch(/^# aodev\n\n> /);
-  for (const s of services) expect(text).toContain(`${priceText(s).replaceAll(' ', ' ')}, ${s.term}`);
+  expect(text).toMatch(/^\uFEFF# aodev\n\n> /);
+  for (const s of services) expect(text).toContain(`${priceText(s).replaceAll('\u00a0', ' ')}, ${s.term}`);
   const links = [...text.matchAll(/\]\(https:\/\/aodev\.ru([^)]+)\)/g)].map((m) => m[1]!);
   expect(links.length).toBeGreaterThan(15);
   for (const link of links) {

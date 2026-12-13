@@ -33,5 +33,6 @@ ${steps.map((s, i) => `${i + 1}. ${s.title}. ${s.text}`).join('\n')}
 - [Политика обработки персональных данных](${abs('/privacy/')})
 - [Cookie](${abs('/cookies/')})
 `;
-  return new Response(text.replaceAll(' ', ' '), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  // \uFEFF — метка UTF-8: без неё браузер портит кириллицу, если сервер не указал кодировку
+  return new Response('\uFEFF' + text.replaceAll('\u00a0', ' '), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }
