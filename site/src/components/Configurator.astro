@@ -1,5 +1,5 @@
 ---
-import { person } from '../data/site';
+import { service, telegramHref } from '../data/site';
 import { DEFAULT_RACK as d, LIMITS, LOADS, drawing, num, price, requestText, rub } from '../lib/rack';
 
 const view = drawing(d);
@@ -47,7 +47,7 @@ const fields = [
     </div>
     <p class="sum"><span>Цена стеллажа<span class="more"> для покупателя</span></span><strong><span data-sum>{rub(price(d))}</span><span class="star">*</span></strong></p>
     <p class="note">* Посчитал калькулятор. Это демо, цены условные.</p>
-    <a class="button" href={`https://t.me/${person.telegram}`}>Хочу <span class="more">такой </span>калькулятор</a>
+    <a class="button" href={telegramHref(service('calculator').ask)}>Хочу <span class="more">такой </span>калькулятор</a>
     <a class="example" href="https://faers.tech/custom-code/calculator" target="_blank" rel="noopener">Примеры работ</a>
   </div>
 </section>

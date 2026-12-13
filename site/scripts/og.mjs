@@ -23,4 +23,17 @@ await page.addStyleTag({
 });
 await page.waitForTimeout(300);
 await page.screenshot({ path: 'public/og-bot.png' });
+
+// Услуги: четыре основные с ценами
+await page.goto(new URL('/services/', page.url()).href);
+const items = await page.locator('#card, #site, #calculator, #bot').evaluateAll((all) =>
+  all.map((e) => [e.querySelector('h3').textContent, e.querySelector('.price').firstChild.textContent.trim()]));
+await page.evaluate((items) => {
+  document.body.innerHTML = `<div style="position:fixed;inset:0;padding:64px 72px;background:#142c80;color:#fff;display:flex;flex-direction:column;justify-content:space-between">
+    <h1 style="font-size:72px">Услуги и цены</h1>
+    <div>${items.map(([a, b]) => `<p style="display:flex;justify-content:space-between;padding:15px 0;border-top:1px solid #ffffff3d;font-size:33px"><span>${a}</span><b style="font-weight:650;color:#ffd9bf">${b}</b></p>`).join('')}</div>
+    <p style="font-size:26px;color:#c9d3f4">aodev.ru</p></div>`;
+}, items);
+await page.waitForTimeout(300);
+await page.screenshot({ path: 'public/og-services.png' });
 await browser.close();

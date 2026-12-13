@@ -26,9 +26,13 @@ test('все внутренние ссылки открываются, стра�
   expect(errors).toEqual([]);
 });
 
-test('якоря меню ведут на разделы главной', async ({ page }) => {
+test('все пункты меню ведут на существующие страницы и якоря', async ({ page }) => {
   await page.goto('/cases/faers/');
-  const anchors = await page.locator('header nav a').evaluateAll((a) => a.map((x) => x.getAttribute('href')!.split('#')[1]));
-  await page.goto('/');
-  for (const id of anchors) await expect(page.locator(`#${id}`)).toHaveCount(1);
+  const links = await page.locator('header nav a').evaluateAll((a) => a.map((x) => x.getAttribute('href')!));
+  expect(new Set(links).size).toBe(14);
+  for (const href of new Set(links)) {
+    expect((await page.goto(href.split('#')[0]!))!.status(), href).toBe(200);
+    const id = href.split('#')[1];
+    if (id) await expect(page.locator(`#${id}`), href).toHaveCount(1);
+  }
 });

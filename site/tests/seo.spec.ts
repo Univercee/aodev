@@ -4,7 +4,7 @@ import sharp from 'sharp';
 test('у каждой страницы из карты сайта верные метатеги, картинка и разметка', async ({ page, request }) => {
   const map = await (await request.get('/sitemap-0.xml')).text();
   const paths = [...map.matchAll(/<loc>https:\/\/aodev\.ru([^<]*)/g)].map((m) => m[1] || '/');
-  expect(paths).toHaveLength(8);
+  expect(paths).toHaveLength(12);
   const titles = new Set<string>();
   const descriptions = new Set<string>();
   for (const path of paths) {
@@ -68,7 +68,7 @@ test('страница 404 закрыта от поисковиков, икон�
 });
 
 test('у всех картинок есть alt и title', async ({ page }) => {
-  for (const path of ['/', '/cases/faers/', '/cases/colibri/', '/cases/checkblade/', '/cases/easymusic/', '/cases/crm-bot/']) {
+  for (const path of ['/', '/services/calculator/', '/services/3d/', '/services/telegram-bot/', '/cases/faers/', '/cases/colibri/', '/cases/checkblade/', '/cases/easymusic/', '/cases/crm-bot/']) {
     await page.goto(path);
     const images = await page.locator('img').evaluateAll((all) =>
       all.map((i) => ({ src: i.getAttribute('src'), alt: i.getAttribute('alt'), title: i.getAttribute('title') })));

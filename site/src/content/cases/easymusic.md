@@ -11,7 +11,7 @@ role: Весь проект
 stack: React, TypeScript, FastAPI, PostgreSQL
 cover: ../../assets/shots/easymusic-editor-desktop.png
 coverAlt: "Редактор урока EasyMusic: темы курса слева, название и шаги урока справа"
-service: other
+service: cabinet
 ---
 
 ## Задача

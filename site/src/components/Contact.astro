@@ -1,12 +1,16 @@
 ---
-import { person } from '../data/site';
+import { person, telegramHref } from '../data/site';
 import LegalLinks from './LegalLinks.astro';
 
 interface Props {
   title: string;
   text: string;
+  /** Продолжение готового сообщения в Telegram: «Здравствуйте! Интересует …» */
+  ask?: string;
+  /** Ссылка на услугу под текстом */
+  link?: { href: string; label: string };
 }
-const { title, text } = Astro.props;
+const { title, text, ask, link } = Astro.props;
 ---
 
 <footer class="contact" id="contact">
@@ -14,8 +18,9 @@ const { title, text } = Astro.props;
     <h2>{title}</h2>
     <p class="text">{text}</p>
     <div class="ways">
-      <a class="button" href={`https://t.me/${person.telegram}`}>Написать в Telegram</a>
+      <a class="button" href={telegramHref(ask)}>Написать в Telegram</a>
       <a class="way" href={`mailto:${person.email}`}>{person.email}</a>
+      {link && <a class="way" href={link.href}>{link.label}</a>}
       {person.phone && <a class="way" href={`tel:${person.phone.replace(/[^+\d]/g, '')}`}>{person.phone}</a>}
     </div>
     <div class="bottom">

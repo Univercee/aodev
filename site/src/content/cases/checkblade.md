@@ -12,7 +12,8 @@ stack: React, TypeScript, Fastify, nginx
 url: https://checkblade.ru
 cover: ../../assets/shots/checkblade-home-desktop.png
 coverAlt: "Главная страница Checkblade с анимированной шахматной партией"
-service: other
+service: cabinet
+exampleOf: card
 ---
 
 ## Задача

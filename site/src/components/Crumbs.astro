@@ -1,0 +1,16 @@
+---
+/** Путь от главной: [название, адрес], у текущей страницы адреса нет */
+interface Props { items: [string, string?][] }
+const { items } = Astro.props;
+---
+
+<nav class="crumbs" aria-label="Путь">
+  <a href="/">Главная</a>
+  {items.map(([name, href]) => (
+    <><span aria-hidden="true">/</span>{href ? <a href={href}>{name}</a> : <span aria-current="page">{name}</span>}</>
+  ))}
+</nav>
+
+<style>
+  .crumbs { display: flex; flex-wrap: wrap; gap: 0.2rem 0.5rem; font-size: 0.925rem; color: var(--crumbs, var(--muted)); }
+</style>

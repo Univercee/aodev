@@ -25,7 +25,9 @@ const cases = defineCollection({
       cover: image().optional(),
       coverAlt: z.string().optional(),
       /** Услуга из data/site.ts, к которой относится кейс */
-      service: z.enum(['calculator', 'site', 'bot', 'other']),
+      service: z.enum(['calculator', 'site', 'bot', 'cabinet']),
+      /** Услуга, у которой кейс стоит примером на /services/, если она другая */
+      exampleOf: z.enum(['card', 'site', 'cabinet']).optional(),
     }),
 });
 

@@ -1,0 +1,41 @@
+---
+/** Раздел с живыми примерами: на главной и первым экраном на странице услуги */
+import Demo3d from './Demo3d.astro';
+import Offer from './Offer.astro';
+import { demos, service, telegramHref } from '../data/site';
+
+interface Props {
+  /** Заголовок страницы, а не раздела */
+  main?: boolean;
+}
+const { main = false } = Astro.props;
+const Tag = main ? 'h1' : 'h2';
+const s = service('site3d');
+---
+
+<section class:list={['section sites3d', { main }]} id="sites-3d">
+  <div class="wrap">
+    <slot name="crumbs" />
+    <Tag class="title"><slot /></Tag>
+    <p class="note">{s.text}</p>
+    <div class="order">
+      <Offer service={s} />
+      <a class="button" href={telegramHref(s.ask)}>Хочу сайт с 3D</a>
+    </div>
+    {main && <h2 class="sr">Примеры</h2>}
+    <div class="works">
+      {demos.map((demo) => <Demo3d demo={demo} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .sites3d { background: var(--ink); color: #fff; --crumbs: #c9d3f4; }
+  .main { padding-top: 1.5rem; }
+  .main .title { margin-top: 1.2rem; max-width: 15em; }
+  .sites3d :global(.crumbs a:hover) { color: #ffd9bf; }
+  .note { margin-top: 0.9rem; max-width: 44rem; color: #c9d3f4; }
+  .order { display: grid; justify-items: start; gap: 1.1rem; margin-top: 1.5rem; }
+  .button { background: #fff; color: var(--blue-deep); }
+  .button:hover { background: #ffd9bf; color: var(--ink); }
+</style>

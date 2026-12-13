@@ -1,0 +1,132 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import BotChat from '../../components/BotChat.astro';
+import CalculatorStage from '../../components/CalculatorStage.astro';
+import Contact from '../../components/Contact.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Header from '../../components/Header.astro';
+import Offer from '../../components/Offer.astro';
+import Sites3d from '../../components/Sites3d.astro';
+import Steps from '../../components/Steps.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import { priceText, service, telegramHref } from '../../data/site';
+import { servicePages, type ServicePage } from '../../data/service-pages';
+import { crumbsLd, serviceLd } from '../../lib/seo';
+
+export const getStaticPaths = () =>
+  servicePages.map((page) => ({ params: { slug: service(page.id).page!.split('/')[2] }, props: { page } }));
+
+interface Props { page: ServicePage }
+const { page } = Astro.props;
+const s = service(page.id);
+const works = (await getCollection('cases')).filter((c) => c.data.service === s.id);
+const crumbs: [string, string?][] = [['Услуги', '/services/'], [s.menu]];
+---
+
+<Base
+  title={page.seoTitle}
+  description={page.seoDescription}
+  image={page.image}
+  imageAlt={page.imageAlt}
+  jsonLd={[serviceLd(s), crumbsLd([['Услуги', '/services/'], [s.menu, s.page!]])]}
+>
+  <Header />
+  <main id="main">
+    {s.id === 'calculator' && (
+      <>
+        <div class="floor crumbs-bar"><div class="wrap"><Crumbs items={crumbs} /></div></div>
+        <CalculatorStage>{page.h1}</CalculatorStage>
+      </>
+    )}
+    {s.id === 'site3d' && <Sites3d main><Crumbs slot="crumbs" items={crumbs} />{page.h1}</Sites3d>}
+    {s.id === 'bot' && (
+      <div class="floor">
+        <div class="wrap bot">
+          <div>
+            <Crumbs items={crumbs} />
+            <h1>{page.h1}</h1>
+            <p>{s.text}</p>
+            <Offer service={s} />
+            <a class="button" href={telegramHref(s.ask)}>Хочу бота</a>
+          </div>
+          <figure>
+            <BotChat />
+            <figcaption>
+              Пример переписки, имена и задачи вымышлены.{' '}
+              {works.map((c) => <a href={`/cases/${c.id}/`}>Как сделан {c.data.title}</a>)}
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    )}
+
+    <section class="section wrap facts">
+      <div>
+        <h2>Когда пригодится</h2>
+        <ul class="dash">{page.suits.map((i) => <li>{i}</li>)}</ul>
+      </div>
+      <div>
+        <h2>Входит в {priceText(s).replace('от', '').trim()}</h2>
+        <ul class="dash">{s.includes.map((i) => <li>{i}</li>)}</ul>
+        <h3>Считается отдельно</h3>
+        <ul class="dash plus">{s.extra.map((i) => <li>{i}</li>)}</ul>
+      </div>
+    </section>
+
+    {/* У бота пример уже на первом экране */}
+    {s.id !== 'bot' && works.length > 0 && (
+      <section class="section wrap case">
+        <h2>Пример работы</h2>
+        <div class="works">{works.map((entry) => <WorkCard entry={entry} row />)}</div>
+      </section>
+    )}
+
+    <section class="section faq">
+      <div class="wrap">
+        <h2>Вопросы</h2>
+        <dl>
+          {page.faq.map(({ q, a }) => <div><dt>{q}</dt><dd>{a}</dd></div>)}
+        </dl>
+      </div>
+    </section>
+
+    <Steps />
+  </main>
+  <Contact
+    title="Расскажите о своей задаче"
+    text="Отвечу, подойдёт ли это решение, и сразу назову цену."
+    ask={s.ask}
+    link={{ href: '/services/', label: 'Все услуги и цены' }}
+  />
+</Base>
+
+<style>
+  .floor { background: var(--floor); }
+  .bot {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center;
+    gap: 2.5rem clamp(1.5rem, 5vw, 5rem); padding-block: 1.5rem clamp(3rem, 6vw, 5rem);
+  }
+  .bot h1 { margin-top: 1.2rem; }
+  .bot p { margin-block: 1.1rem 1.5rem; font-size: 1.125rem; }
+  .bot .button { margin-top: 1.1rem; }
+  .bot figure :global(.chat) { border-radius: var(--r); padding-block: 2rem; }
+  figcaption { margin-top: 0.7rem; font-size: 0.95rem; color: var(--muted); }
+  figcaption a { font-weight: 550; color: var(--blue); }
+  .crumbs-bar { padding-bottom: 0.5rem; }
+
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem clamp(1.5rem, 5vw, 5rem); }
+  .facts h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); margin-bottom: 1.4rem; }
+  .facts h3 { margin: 1.8rem 0 0.9rem; font-size: 1.15rem; }
+  .facts ul { font-size: 1.125rem; }
+  .plus li::before { background: #b4bfd4; }
+  .case { padding-top: 0; }
+
+  .faq { background: var(--floor); }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem clamp(1.5rem, 5vw, 5rem); margin: 2.5rem 0 0; }
+  dt { font-size: 1.2rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.015em; }
+  dd { margin: 0.5rem 0 0; }
+
+  @media (max-width: 56rem) { .bot { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 48rem) { .facts, dl { grid-template-columns: minmax(0, 1fr); } }
+</style>

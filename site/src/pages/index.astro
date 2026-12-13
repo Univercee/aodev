@@ -2,84 +2,43 @@
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Configurator from '../components/Configurator.astro';
+import CalculatorStage from '../components/CalculatorStage.astro';
 import Contact from '../components/Contact.astro';
-import Demo3d from '../components/Demo3d.astro';
 import Header from '../components/Header.astro';
+import Sites3d from '../components/Sites3d.astro';
+import Steps from '../components/Steps.astro';
 import WorkCard from '../components/WorkCard.astro';
 import portrait from '../assets/portrait.jpg';
-import { demos, person, priceText, services, steps, warranty } from '../data/site';
-import { PERSON_ID } from '../lib/seo';
+import { person, priceText, service, serviceHref, services, warranty } from '../data/site';
+import { serviceLd } from '../lib/seo';
 
-const offers = services.map((s) => ({
-  '@type': 'Service',
-  name: s.title,
-  description: s.text,
-  provider: { '@id': PERSON_ID },
-  areaServed: 'RU',
-  offers: {
-    '@type': 'Offer',
-    url: new URL('/#prices', Astro.site).href,
-    priceSpecification: { '@type': 'PriceSpecification', minPrice: s.priceFrom, priceCurrency: 'RUB' },
-  },
-}));
 const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
 const client = cases.filter((c) => !c.data.own);
-const calculator = services.find((s) => s.id === 'calculator')!;
-const site3d = services.find((s) => s.id === 'site3d')!;
 const own = cases.filter((c) => c.data.own);
+const main = services.filter((s) => s.home);
+const calculator = service('calculator');
 ---
 
 <Base
-  title="Калькуляторы для сайта, сайты под ключ и сайты с 3D — aodev"
-  description={`Калькуляторы для сайта ${priceText(calculator)} за ${calculator.term}, сайты под ключ и сайты с 3D-сценой. Дизайн, разработка, SEO и запуск у одного разработчика.`}
-  jsonLd={offers}
+  title="Разработка сайтов, калькуляторов и Telegram-ботов — aodev"
+  description={`Сайты под ключ и с 3D, калькуляторы для сайта, Telegram-боты. Дизайн, разработка, SEO и запуск у одного разработчика. Калькулятор ${priceText(calculator)} за ${calculator.term}.`}
+  jsonLd={main.map(serviceLd)}
 >
   <Header />
   <main id="main">
-    <div class="hero">
-      <div class="wrap stage">
-        <div class="intro">
-          <h1>Калькулятор для&nbsp;вашего сайта</h1>
-          <dl class="offer">
-            <div><dt>Разработка</dt><dd>{priceText(calculator)}</dd></div>
-            <div><dt>Срок</dt><dd>{calculator.term}</dd></div>
-          </dl>
-        </div>
-        <Configurator />
-      </div>
-    </div>
+    <CalculatorStage>Калькулятор для&nbsp;вашего сайта</CalculatorStage>
 
-    <section class="section sites3d" id="sites-3d">
-      <div class="wrap">
-        <h2>Сайты с 3D</h2>
-        <p class="sites3d-note">{site3d.text}</p>
-        <div class="order">
-          <dl class="offer">
-            <div><dt>Разработка</dt><dd>{priceText(site3d)}</dd></div>
-            <div><dt>Срок</dt><dd>{site3d.term}</dd></div>
-          </dl>
-          <a class="button" href={`https://t.me/${person.telegram}`}>Хочу сайт с 3D</a>
-        </div>
-        <div class="works">
-          {demos.map((demo) => <Demo3d demo={demo} />)}
-        </div>
-      </div>
-    </section>
+    <Sites3d>Сайты с 3D</Sites3d>
 
     <section class="section prices" id="prices">
       <div class="wrap">
         <h2>Услуги и цены</h2>
         <ul>
           {
-            services.map((s) => (
+            main.map((s) => (
               <li>
-                <h3>{s.title}</h3>
-                <div>
-                  <p>{s.text}</p>
-                  <p class="scope">Входит: {s.includes}.</p>
-                  {s.extra && <p class="scope">Дороже: {s.extra}.</p>}
-                </div>
+                <h3><a href={serviceHref(s)}>{s.title}</a></h3>
+                <p>{s.text}</p>
                 <p class="price">
                   {priceText(s)}
                   <span>{s.term}</span>
@@ -88,26 +47,11 @@ const own = cases.filter((c) => c.data.own);
             ))
           }
         </ul>
-        <p class="other">
-          Нужен личный кабинет, внутренний сервис или что-то другое? Опишите задачу, отвечу, возьмусь ли и сколько это
-          стоит.
-        </p>
+        <a class="button" href="/services/">Все услуги и цены</a>
       </div>
     </section>
 
-    <section class="section wrap process" id="process">
-      <h2>Как идёт работа</h2>
-      <ol>
-        {
-          steps.map((s) => (
-            <li>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </section>
+    <Steps />
 
     <section class="section wrap" id="works">
       <h2>Другие работы</h2>
@@ -144,36 +88,6 @@ const own = cases.filter((c) => c.data.own);
 </Base>
 
 <style>
-  .hero { background: var(--floor); }
-  /* Весь калькулятор помещается в окно: чертёж занимает высоту, которая осталась от остального */
-  .stage {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-    grid-template-areas: 'intro rack' 'result rack' 'result controls';
-    grid-template-rows: auto 1fr auto;
-    gap: 1rem clamp(1.5rem, 4vw, 4rem);
-    padding-block: clamp(0.5rem, 4svh - 1.2rem, 2rem) 1.5rem;
-  }
-  .stage :global(.rack) { height: clamp(12rem, 100svh - 15rem, 33rem); }
-  .intro { grid-area: intro; }
-  .intro h1 { font-size: clamp(2rem, min(3.9vw, 8svh), 3.4rem); }
-  /* Цена и срок моей работы: другой цвет, чтобы не путать с расчётом покупателя */
-  .offer { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.1rem 0 0; }
-  .offer div { padding: 0.6rem 1.1rem 0.7rem; border-radius: var(--r); background: #ffd9bf; color: var(--ink); }
-  .offer dt { font-size: 0.9rem; line-height: 1.3; }
-  .offer dd { margin: 0; font-size: 1.5rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
-
-  .works {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(3rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 4rem);
-    margin-top: 2.5rem;
-  }
-  .sites3d { background: var(--ink); color: #fff; }
-  .sites3d-note { margin-top: 0.9rem; max-width: 44rem; color: #c9d3f4; }
-  .order { display: grid; justify-items: start; gap: 1.1rem; margin-top: 1.5rem; }
-  .order .offer { margin: 0; }
-  .order .button { background: #fff; color: var(--blue-deep); }
-  .order .button:hover { background: #ffd9bf; color: var(--ink); }
   #own { padding-top: 0; }
   .own { font-size: clamp(1.5rem, 2.4vw, 2rem); }
   .own-note { margin-top: 0.8rem; max-width: 40rem; color: var(--muted); }
@@ -185,18 +99,11 @@ const own = cases.filter((c) => c.data.own);
     gap: 0.6rem clamp(1.5rem, 4vw, 4rem); align-items: baseline;
     padding-block: 1.5rem; border-top: 1px solid #ffffff3d;
   }
-  .scope { margin-top: 0.4rem; font-size: 0.95rem; color: #c9d3f4; }
+  .prices a:hover { color: #ffd9bf; }
   .price { font-size: 1.3rem; font-weight: 600; white-space: nowrap; text-align: right; }
   .price span { display: block; font-size: 0.95rem; font-weight: 400; color: #c9d3f4; }
-  .other { margin-top: 1.5rem; max-width: 42rem; }
-
-  .process ol { counter-reset: s; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; margin-top: 2.5rem; }
-  .process li { counter-increment: s; }
-  .process li::before {
-    content: counter(s); display: block; margin-bottom: 0.9rem;
-    font-size: 2.6rem; font-weight: 700; line-height: 1; color: var(--orange);
-  }
-  .process li p { margin-top: 0.5rem; color: var(--muted); }
+  .prices .button { margin-top: 1.5rem; background: #fff; color: var(--blue-deep); }
+  .prices .button:hover { background: #ffd9bf; color: var(--ink); }
 
   .about {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem clamp(1.5rem, 5vw, 5rem); align-items: center;
@@ -208,29 +115,9 @@ const own = cases.filter((c) => c.data.own);
   .about p + p { margin-top: 1rem; }
   .about strong { font-weight: 650; }
 
-  @media (max-width: 62rem) {
-    .stage {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: 'intro' 'rack' 'controls' 'result';
-      grid-template-rows: none;
-      gap: 0.75rem;
-      padding-block: 0 2rem;
-    }
-    .stage :global(.rack) { height: clamp(7rem, 100svh - 32.4rem, 34rem); }
-    .intro h1 { font-size: clamp(1.6rem, 5vw, 2.6rem); }
-    .offer { flex-wrap: nowrap; margin-top: 0.7rem; }
-    .order .offer { width: 100%; }
-    .offer div { flex: 1; max-width: 18rem; padding: 0.4rem 0.8rem 0.5rem; }
-    .offer dt { font-size: 0.85rem; }
-    .offer dd { font-size: 1.3rem; }
-    .process ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
   @media (max-width: 48rem) {
-    .works, .about, .prices li { grid-template-columns: minmax(0, 1fr); }
+    .about, .prices li { grid-template-columns: minmax(0, 1fr); }
     .price { text-align: left; }
     .price span { display: inline; margin-left: 0.5em; }
-  }
-  @media (max-width: 30rem) {
-    .process ol { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

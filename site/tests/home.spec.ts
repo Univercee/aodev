@@ -58,8 +58,12 @@ test('шапка на любой ширине в одну строку, межд
   await page.goto('/');
   for (const width of [320, 360, 368, 369, 390, 544, 560, 896, 897, 1000, 1100, 1216, 1217, 1440]) {
     await page.setViewportSize({ width, height: 700 });
-    const boxes = (await page.locator('header .name, header nav a, header .write').evaluateAll((els) =>
-      els.map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => ({ left: r.left, right: r.right, height: r.height })),
+    const boxes = (await page.locator('header .name, header summary, header .section-link, header .write').evaluateAll((els) =>
+      els.map((e) => {
+        const r = e.getBoundingClientRect();
+        const p = parseFloat(getComputedStyle(e).paddingLeft);
+        return { left: r.left + p, right: r.right - p, height: r.height - 2 * p, width: r.width };
+      }).filter((r) => r.width > 0).sort((a, b) => a.left - b.left).map((r) => ({ left: r.left, right: r.right, height: r.height })),
     ));
     for (const [i, box] of boxes.entries()) {
       expect(box.height, `${width} px`).toBeLessThan(32);

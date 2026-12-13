@@ -48,6 +48,21 @@ a:hover { color: var(--blue); }
 }
 .button:hover { background: var(--blue-deep); color: #fff; }
 
+.button.ghost { background: none; color: var(--blue); box-shadow: inset 0 0 0 1.5px currentColor; }
+.button.ghost:hover { background: var(--blue); color: #fff; }
+
+.works {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(3rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 4rem);
+  margin-top: 2.5rem;
+}
+@media (max-width: 48rem) { .works { grid-template-columns: minmax(0, 1fr); } }
+
+/* Список с оранжевой чертой, как в текстах работ */
+.dash li { position: relative; padding-left: 1.5rem; }
+.dash li + li { margin-top: 0.4rem; }
+.dash li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 0.9rem; height: 4px; background: var(--orange); }
+
 .skip { position: absolute; left: -999rem; }
 .skip:focus { left: 1rem; top: 1rem; z-index: 9; background: #fff; padding: 0.5rem 1rem; }
 .draft { background: var(--orange); color: #190a00; font-size: 0.875rem; text-align: center; padding: 0.35rem 1rem; }
